@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hummm! Meeting Intelligence — Teste da sala e da transcrição</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5/500.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5/600.css">
+<style>
+:root{--ink:#141416;--ink2:#55555E;--ink3:#8A8A94;--line:#E7E7EA;--bg:#F7F7F8;--red:#DC2626;--acc:#F0642F;--ok:#059669}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit}
+.i{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.hide{display:none!important}
+/* entrada */
+.entry{min-height:100%;display:grid;place-items:center;padding:24px}
+.card{width:min(460px,100%);background:#fff;border:1px solid var(--line);border-radius:22px;padding:24px;display:flex;flex-direction:column;gap:12px;box-shadow:0 30px 60px -30px rgba(0,0,0,.2)}
+.logo{width:56px;height:56px;border:1.5px dashed #D4D4D8;border-radius:14px;display:grid;place-items:center;font-size:9px;color:var(--ink3);text-align:center;line-height:1.2}
+h1{font-size:22px;margin:4px 0 0;letter-spacing:-.01em}
+.lead{color:var(--ink2);font-size:14px;margin:0;line-height:1.5}
+.fl{display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:500}
+.fl input,.fl select,.fl textarea{border:1px solid #E4E4E7;border-radius:10px;padding:10px 12px;font-weight:400;background:#fff;color:var(--ink);width:100%}
+.warn{display:flex;gap:10px;background:#FFF7F3;border:1px solid #FBD5C4;border-radius:12px;padding:10px 12px;font-size:13px;color:#7C2D12;line-height:1.45}
+.bad{background:#FEF2F2;border-color:#FECACA;color:#991B1B}
+.btnp{border:0;background:var(--ink);color:#fff;border-radius:12px;padding:12px 16px;font-weight:500;cursor:pointer}
+.btnp[disabled]{opacity:.4;cursor:not-allowed}
+.btng{border:1px solid #E4E4E7;background:#fff;color:var(--ink);border-radius:10px;padding:8px 12px;font-weight:500;cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-size:13px}
+.btng:hover{background:#F4F4F5}
+.chk{display:flex;gap:10px;align-items:flex-start;font-size:13px;color:var(--ink2);cursor:pointer}.chk input{margin-top:2px}
+.small{font-size:12px;color:var(--ink3)}
+/* sala */
+.room{position:fixed;inset:0;display:grid;grid-template-columns:minmax(0,1fr) 420px;background:#0B0B0D;color:#E4E4E7}
+.stage{position:relative;display:flex;flex-direction:column;min-height:0}
+.rtop{display:flex;align-items:center;gap:10px;padding:14px 18px}
+.rtop b{font-size:15px;color:#fff}
+.live{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:#FCA5A5;background:#2A1414;border-radius:99px;padding:3px 10px}
+.live i{width:7px;height:7px;border-radius:50%;background:#EF4444;animation:bl 1.2s infinite}
+@keyframes bl{50%{opacity:.3}}
+.timer{font-variant-numeric:tabular-nums;color:#A1A1AA;font-size:13px}
+.grow{flex:1}
+.tiles{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;gap:28px;padding:10px 24px;flex-wrap:wrap}
+.tile{position:relative;width:min(520px,60%);aspect-ratio:4/3;border-radius:22px;background:#18181B;overflow:hidden;box-shadow:0 0 0 1px #26262B}
+.tile video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+.tile .ph{position:absolute;inset:0;display:grid;place-items:center;font-size:40px;font-weight:600;color:#52525B}
+.tile.talk{box-shadow:0 0 0 3px #22C55E,0 0 30px rgba(34,197,94,.35)}
+.tag{position:absolute;left:12px;bottom:12px;background:rgba(0,0,0,.6);backdrop-filter:blur(6px);border-radius:10px;padding:5px 10px;font-size:13px;display:flex;align-items:center;gap:6px}
+.lvl{display:inline-flex;gap:2px;align-items:flex-end;height:14px}.lvl i{width:3px;background:#22C55E;border-radius:2px;height:3px;transition:height .08s}
+.ai{display:flex;flex-direction:column;align-items:center;gap:10px;width:180px}
+.orb{position:relative;width:110px;height:110px;border-radius:50%;background:#111114;display:grid;place-items:center;font-weight:600;color:#fff;font-size:20px;box-shadow:0 0 0 1px #26262B}
+.orb svg{position:absolute;inset:0}
+.spin{animation:sp 1.6s linear infinite;transform-origin:55px 55px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.orb.idle .spin{animation-play-state:paused;opacity:.35}
+.ai small{color:#A1A1AA;font-size:12px;text-align:center}
+.ctrl{display:flex;justify-content:center;gap:10px;padding:14px 16px 18px;flex-wrap:wrap}
+.cc{width:48px;height:48px;border-radius:50%;border:0;background:#26262B;color:#fff;display:grid;place-items:center;cursor:pointer}
+.cc:hover{background:#3F3F46}.cc.off{background:var(--red)}.cc.end{background:var(--red);width:64px;border-radius:24px}
+.spk{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:center;padding:0 16px 4px}
+.spk span{font-size:12px;color:#A1A1AA;margin-right:4px}
+.sb{border:1px solid #2E2E33;background:#131316;color:#D4D4D8;border-radius:99px;padding:5px 12px;font-size:13px;cursor:pointer}
+.sb.on{background:#fff;color:var(--ink);border-color:#fff}
+.sb.add{color:#A1A1AA;border-style:dashed}
+/* painel transcrição */
+.panel{background:#fff;color:var(--ink);display:flex;flex-direction:column;min-height:0;border-left:1px solid #1F1F23}
+.tabs{display:flex;gap:2px;padding:10px 12px 0;border-bottom:1px solid var(--line)}
+.tabs button{border:0;background:transparent;padding:9px 12px;font-size:14px;color:var(--ink2);cursor:pointer;border-bottom:2px solid transparent}
+.tabs button.on{color:var(--ink);border-color:var(--ink);font-weight:500}
+.pbody{flex:1;overflow-y:auto;padding:14px 16px}
+.line{display:grid;grid-template-columns:52px 1fr;gap:8px;padding:6px 0;border-bottom:1px solid #F4F4F5}
+.line code{font-size:11px;color:var(--ink3);padding-top:3px}
+.line b{font-size:12px;color:var(--ink2);font-weight:600;display:block}
+.line p{margin:1px 0 0;font-size:14px;line-height:1.45;outline:none;border-radius:6px}
+.line p:focus{background:#FFF7ED}
+.line.int p{color:var(--ink3);font-style:italic}
+.line .hl{background:#FFEDD5;border-radius:4px;padding:0 2px}
+.empty{color:var(--ink3);font-size:14px;text-align:center;padding:30px 10px;line-height:1.5}
+.pfoot{border-top:1px solid var(--line);padding:10px 12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.stats{font-size:12px;color:var(--ink3);flex:1;min-width:120px}
+.item{border:1.5px dashed #F0A37F;border-radius:12px;padding:10px 12px;margin:8px 0;display:flex;flex-direction:column;gap:6px}
+.item.ok{border:1px solid var(--line);border-left:4px solid var(--ok)}.item.no{opacity:.45}
+.item .k{font-size:11px;font-weight:600;color:var(--acc)}.item.ok .k{color:var(--ok)}
+.item input{border:0;border-bottom:1px dashed #D4D4D8;font-size:14px;padding:2px 0;width:100%;background:transparent}
+.item .row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.item small{color:var(--ink3);font-size:12px}
+.cb{border:1px solid #E4E4E7;background:#fff;border-radius:8px;padding:4px 10px;font-size:12px;cursor:pointer}.cb.ok{background:var(--ink);color:#fff;border-color:var(--ink)}
+h3{font-size:13px;margin:14px 0 4px;color:var(--ink2)}
+.note{font-size:12px;color:var(--ink3);background:#F4F4F5;border-radius:10px;padding:8px 10px;line-height:1.45}
+.stars{display:flex;gap:4px}.stars button{border:1px solid #E4E4E7;background:#fff;border-radius:8px;width:38px;height:34px;cursor:pointer;font-size:14px}.stars button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:.2s;z-index:50}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+@media (max-width:900px){
+ .room{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}
+ .tiles{gap:14px;padding:6px 12px}.tile{width:58%}.ai{width:120px}.orb{width:80px;height:80px;font-size:16px}.orb svg{width:80px;height:80px}.spin{transform-origin:40px 40px}
+ .ctrl{padding:8px 10px 10px}.cc{width:44px;height:44px}
+ .panel{border-left:0;border-top:1px solid #1F1F23;border-radius:18px 18px 0 0}
+}
+.lab{display:flex;flex-direction:column;gap:2px;font-size:11px;color:var(--ink3);font-weight:500}
+.lab input,.lab textarea{border:1px solid #E4E4E7;border-radius:8px;padding:6px 8px;font-size:14px;color:var(--ink);background:#fff;width:100%;resize:vertical}
+.lab .tt{font-weight:600}
+.lab.sm{flex:1;min-width:120px}
+.keyb input{flex:1;border:1px solid #E4E4E7;border-radius:8px;padding:6px 8px;font-size:13px}
+.btng[disabled]{opacity:.4;cursor:not-allowed}
+</style>
+</head>
+<body>
+
+<!-- ENTRADA -->
+<section class="entry" id="entry">
+ <div class="card">
+  <div class="logo">logo<br>Hummm!</div>
+  <h1>Teste da sala e da transcrição</h1>
+  <p class="lead">Liga sua câmera e seu microfone de verdade. A transcrição aparece ao vivo, em português, e no fim a ferramenta monta um rascunho de ata.</p>
+  <div class="warn bad hide" id="nosupport"></div>
+  <label class="fl">Seu nome<input id="nome" placeholder="Ex.: Fábio" maxlength="30" autocomplete="name"></label>
+  <label class="fl">Nome da reunião<input id="reuniao" value="Teste de transcrição" maxlength="60"></label>
+  <label class="fl">Idioma<select id="lang"><option value="pt-BR">Português (Brasil)</option><option value="pt-PT">Português (Portugal)</option><option value="en-US">Inglês</option><option value="es-ES">Espanhol</option></select></label>
+  <div class="warn"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg><span>Neste teste quem transcreve é o reconhecimento de voz do próprio navegador. <b>No Chrome e no Edge, o áudio é enviado para o Google ou a Microsoft</b> para virar texto. Não use em reuniões com assuntos sigilosos. O vídeo e o texto ficam só neste computador.</span></div>
+  <label class="chk"><input type="checkbox" id="aceite"><span>Todos que vão falar perto deste microfone sabem que a conversa será transcrita.</span></label>
+  <button class="btnp" id="entrar" disabled>Entrar na sala</button>
+  <span class="small">Melhor no Chrome ou Edge, no computador ou no Android. Abra o arquivo pelo navegador, não pela pré-visualização.</span>
+ </div>
+</section>
+
+<!-- SALA -->
+<section class="room hide" id="room">
+ <div class="stage">
+  <div class="rtop"><span class="live" id="livebadge"><i></i>Ao vivo · IA presente</span><b id="rtitle"></b><span class="grow"></span><span class="timer" id="timer">00:00</span></div>
+  <div class="tiles">
+   <div class="tile" id="mytile"><video id="vid" autoplay playsinline muted></video><div class="ph hide" id="ph"></div><div class="tag"><span id="mytag"></span><span class="lvl" id="lvl"><i></i><i></i><i></i><i></i><i></i></span></div></div>
+   <div class="ai"><div class="orb idle" id="orb"><svg width="110" height="110" viewBox="0 0 110 110"><circle cx="55" cy="55" r="50" stroke="#2A2A2E" stroke-width="5" fill="none"/><g class="spin"><circle cx="55" cy="55" r="50" stroke="#F0642F" stroke-width="5" fill="none" stroke-linecap="round" stroke-dasharray="80 300"/></g></svg>IA</div><small id="aistatus">preparando…</small></div>
+  </div>
+  <div class="spk" id="spk"></div>
+  <div class="ctrl">
+   <button class="cc" id="bmic" title="Microfone" aria-label="Desligar microfone"></button>
+   <button class="cc" id="bcam" title="Câmera" aria-label="Desligar câmera"></button>
+   <button class="cc end" id="bend" title="Encerrar e gerar a ata" aria-label="Encerrar e gerar a ata"><svg class="i" viewBox="0 0 24 24"><path d="M5 15c4-4 10-4 14 0l-2 3-3-1v-2c-1.5-.5-2.5-.5-4 0v2l-3 1z"/></svg></button>
+  </div>
+ </div>
+ <aside class="panel">
+  <div class="tabs"><button class="on" data-t="tr">Transcrição</button><button data-t="ata">Ata</button><button data-t="av">Avaliar o teste</button></div>
+  <div class="pbody" id="pbody"></div>
+  <div class="pfoot" id="pfoot"></div>
+ </aside>
+</section>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+const $=s=>document.querySelector(s);
+const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const IC={mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',micoff:'<path d="M4 4l16 16"/><path d="M9 9v2a3 3 0 0 0 5 2M15 10V6a3 3 0 0 0-6 0"/><path d="M5 11a7 7 0 0 0 11 5.7M12 18v3"/>',
+ cam:'<rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3"/>',camoff:'<path d="M3 3l18 18"/><path d="M16 16v1a1 1 0 0 1-1 1H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h1M10 6h5a1 1 0 0 1 1 1v3l5-3v10"/>',
+ copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>',down:'<path d="M12 4v12M6 11l6 6 6-6M5 20h14"/>'};
+const ic=n=>`<svg class="i" viewBox="0 0 24 24">${IC[n]}</svg>`;
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),2600)}
+
+/* ---------- estado ---------- */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+const S={nome:'',reuniao:'',lang:'pt-BR',inicio:0,fim:0,mic:true,cam:true,linhas:[],interim:'',falante:'',falantes:[],tab:'tr',itens:null,nota:0,obs:'',erros:0,reinicios:0,stream:null,rec:null,ouvindo:false,encerrada:false};
+const KEY='hm-teste-transcricao';
+function salvar(){try{localStorage.setItem(KEY,JSON.stringify({fonte:S.fonte,nome:S.nome,reuniao:S.reuniao,lang:S.lang,inicio:S.inicio,fim:S.fim,linhas:S.linhas,falantes:S.falantes,itens:S.itens,nota:S.nota,obs:S.obs,erros:S.erros,reinicios:S.reinicios}))}catch(e){}}
+
+/* ---------- entrada ---------- */
+if(!SR){const n=$('#nosupport');n.classList.remove('hide');n.innerHTML='Este navegador não tem reconhecimento de voz. Abra no <b>Chrome</b> ou no <b>Edge</b>. A câmera funciona, mas a transcrição não.'}
+if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){const n=$('#nosupport');n.classList.remove('hide');n.innerHTML='Este navegador não deixa usar câmera e microfone aqui. Abra o arquivo no Chrome ou no Edge (no endereço precisa aparecer file:// ou https://).'}
+try{const v=JSON.parse(localStorage.getItem(KEY)||'null');if(v&&v.nome)$('#nome').value=v.nome}catch(e){}
+const valida=()=>{$('#entrar').disabled=!($('#nome').value.trim()&&$('#aceite').checked)};
+$('#nome').oninput=valida;$('#aceite').onchange=valida;
+$('#nome').onkeydown=e=>{if(e.key==='Enter'&&!$('#entrar').disabled)entrar()};
+$('#entrar').onclick=entrar;
+
+async function entrar(){
+ S.nome=$('#nome').value.trim();S.reuniao=$('#reuniao').value.trim()||'Reunião';S.lang=$('#lang').value;S.falante=S.nome;S.falantes=[S.nome];
+ $('#entrar').disabled=true;$('#entrar').textContent='Pedindo câmera e microfone…';
+ try{S.stream=await navigator.mediaDevices.getUserMedia({video:{width:640,height:480},audio:{echoCancellation:true,noiseSuppression:true}})}
+ catch(e){try{S.stream=await navigator.mediaDevices.getUserMedia({audio:true});S.cam=false;toast('Sem câmera: seguindo só com o microfone')}catch(e2){$('#entrar').textContent='Entrar na sala';valida();toast('Não consegui usar o microfone. Libere a permissão no navegador.');return}}
+ $('#entry').classList.add('hide');$('#room').classList.remove('hide');
+ $('#vid').srcObject=S.stream;$('#rtitle').textContent=S.reuniao;$('#mytag').textContent=S.nome+' (você)';
+ $('#ph').textContent=S.nome.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+ S.inicio=Date.now();S.linhas=[];S.itens=null;S.encerrada=false;salvar();
+ medidor();relogio();ui();iniciarRec();
+}
+
+/* ---------- nível do microfone e relógio ---------- */
+function medidor(){try{const ctx=new (window.AudioContext||window.webkitAudioContext)();const src=ctx.createMediaStreamSource(S.stream);const an=ctx.createAnalyser();an.fftSize=512;src.connect(an);const d=new Uint8Array(an.fftSize);const bars=[...document.querySelectorAll('#lvl i')];
+ (function loop(){an.getByteTimeDomainData(d);let m=0;for(const v of d)m=Math.max(m,Math.abs(v-128));const lv=S.mic?Math.min(1,m/50):0;bars.forEach((b,i)=>b.style.height=(3+Math.max(0,lv*14-i*1.5))+'px');$('#mytile').classList.toggle('talk',lv>.25);if(!S.encerrada)requestAnimationFrame(loop)})()}catch(e){}}
+const mmss=ms=>{const s=Math.max(0,Math.floor(ms/1000));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
+function relogio(){if(S.encerrada)return;$('#timer').textContent=mmss(Date.now()-S.inicio);setTimeout(relogio,500)}
+
+/* ---------- reconhecimento de voz (continua sozinho se parar) ---------- */
+function iniciarRec(){
+ if(!SR){status('sem reconhecimento de voz neste navegador');return}
+ const r=new SR();r.lang=S.lang;r.continuous=true;r.interimResults=true;r.maxAlternatives=1;S.rec=r;
+ r.onstart=()=>{S.ouvindo=true;status('ouvindo e transcrevendo')};
+ r.onresult=e=>{let inter='';for(let i=e.resultIndex;i<e.results.length;i++){const res=e.results[i],txt=res[0].transcript.trim();if(!txt)continue;
+   if(res.isFinal){S.linhas.push({t:Date.now()-S.inicio,quem:S.falante,txt:cap(txt),conf:res[0].confidence||null});salvar()}else inter+=txt+' '}
+  S.interim=inter.trim();if(S.tab==='tr')pintarTr();};
+ r.onerror=e=>{if(e.error==='no-speech'||e.error==='aborted')return;S.erros++;salvar();
+  if(e.error==='not-allowed'||e.error==='service-not-allowed'){status('sem permissão para o microfone');toast('Libere o microfone para o navegador e recarregue a página');S.mic=false;ui()}
+  else if(e.error==='network'){status('sem internet: a transcrição precisa de conexão');toast('A transcrição precisa de internet')}
+  else status('erro: '+e.error)};
+ r.onend=()=>{S.ouvindo=false;if(!S.encerrada&&S.mic){S.reinicios++;setTimeout(()=>{try{r.start()}catch(e){}},250)}else status(S.encerrada?'reunião encerrada':'microfone desligado')};
+ try{r.start()}catch(e){}
+}
+const cap=t=>t.charAt(0).toUpperCase()+t.slice(1)+(/[.!?]$/.test(t)?'':'.');
+function status(t){$('#aistatus').textContent=t;$('#orb').classList.toggle('idle',!(S.mic&&!S.encerrada&&t.startsWith('ouvindo')))}
+
+/* ---------- controles ---------- */
+$('#bmic').onclick=()=>{S.mic=!S.mic;S.stream.getAudioTracks().forEach(t=>t.enabled=S.mic);if(S.mic){iniciarRec()}else{try{S.rec&&S.rec.stop()}catch(e){}status('microfone desligado: a IA não ouve nada')}ui();toast(S.mic?'Microfone ligado':'Microfone desligado')};
+$('#bcam').onclick=()=>{S.cam=!S.cam;S.stream.getVideoTracks().forEach(t=>t.enabled=S.cam);ui()};
+$('#bend').onclick=encerrar;
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{S.tab=b.dataset.t;pintar()});
+function ui(){
+ $('#bmic').innerHTML=ic(S.mic?'mic':'micoff');$('#bmic').classList.toggle('off',!S.mic);$('#bmic').setAttribute('aria-label',S.mic?'Desligar microfone':'Ligar microfone');
+ const temCam=S.stream&&S.stream.getVideoTracks().length;$('#bcam').innerHTML=ic(S.cam&&temCam?'cam':'camoff');$('#bcam').classList.toggle('off',!(S.cam&&temCam));
+ $('#vid').classList.toggle('hide',!(S.cam&&temCam));$('#ph').classList.toggle('hide',!!(S.cam&&temCam));
+ $('#spk').innerHTML=`<span>Quem está falando:</span>`+S.falantes.map(n=>`<button class="sb ${n===S.falante?'on':''}" data-n="${esc(n)}">${esc(n)}</button>`).join('')+`<button class="sb add" id="addf">+ pessoa</button>`;
+ document.querySelectorAll('.sb[data-n]').forEach(b=>b.onclick=()=>{S.falante=b.dataset.n;ui()});
+ $('#addf').onclick=()=>{const n=(prompt('Nome de quem também vai falar neste microfone:')||'').trim().slice(0,30);if(n&&!S.falantes.includes(n)){S.falantes.push(n);S.falante=n;salvar();ui()}};
+ pintar();
+}
+
+/* ---------- painel ---------- */
+function pintar(){document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===S.tab));({tr:pintarTr,ata:pintarAta,av:pintarAv})[S.tab]()}
+const palavras=()=>S.linhas.reduce((n,l)=>n+l.txt.split(/\s+/).filter(Boolean).length,0);
+function pintarTr(){
+ const b=$('#pbody'),fim=b.scrollHeight-b.scrollTop-b.clientHeight<40;
+ b.innerHTML=(S.linhas.length||S.interim?S.linhas.map((l,i)=>`<div class="line"><code>${mmss(l.t)}</code><div><b>${esc(l.quem)}</b><p contenteditable="true" spellcheck="false" data-i="${i}" title="Clique para corrigir">${marcar(esc(l.txt))}</p></div></div>`).join('')+(S.interim?`<div class="line int"><code>${mmss(Date.now()-S.inicio)}</code><div><b>${esc(S.falante)}</b><p>${esc(S.interim)}…</p></div></div>`:'')
+  :`<div class="empty">${SR?'Fale normalmente. O texto aparece aqui em poucos segundos.<br><br>Experimente: <i>“Fica decidido que a campanha começa segunda. Carla, você prepara as artes até sexta.”</i>':'Este navegador não transcreve. Abra no Chrome ou no Edge.'}</div>`);
+ b.querySelectorAll('p[data-i]').forEach(p=>p.onblur=()=>{const i=+p.dataset.i;const t=p.innerText.trim();if(t&&t!==S.linhas[i].txt){S.linhas[i].txt=t;S.linhas[i].editada=1;salvar();toast('Trecho corrigido')}});
+ if(fim)b.scrollTop=b.scrollHeight;
+ $('#pfoot').innerHTML=`<span class="stats">${S.linhas.length} trechos · ${palavras()} palavras${S.reinicios?` · reconectou ${S.reinicios}x`:''}</span><button class="btng" id="cp">${ic('copy')}Copiar</button><button class="btng" id="dl">${ic('down')}Baixar</button>`;
+ $('#cp').onclick=()=>copiar(textoTranscricao());$('#dl').onclick=()=>baixar(textoTranscricao(),'transcricao');
+}
+const GATILHOS=/\b(fica decidido|decidimos|decidido|vamos fazer|vamos focar|ficou combinado|combinado|vou|voc[eê] (fica|faz|prepara|v[eê])|precisa(mos)?|tem que|temos que|at[eé] (dia|amanh[aã]|segunda|ter[cç]a|quarta|quinta|sexta|s[aá]bado|domingo|o fim))\b/gi;
+const marcar=t=>t.replace(GATILHOS,m=>`<span class="hl">${m}</span>`);
+const textoTranscricao=()=>`${S.reuniao}\n${new Date(S.inicio).toLocaleString('pt-BR')} · duração ${mmss((S.fim||Date.now())-S.inicio)}\n\n`+S.linhas.map(l=>`[${mmss(l.t)}] ${l.quem}: ${l.txt}`).join('\n');
+
+/* ---------- rascunho da ata ---------- */
+const STOP=new Set('a o as os um uma uns umas e é de da do das dos em no na nos nas nessa nesse nesta neste numa num esse essa esses essas este esta isso isto aquele aquela que pra para por com sem se ao à aos às mais muito já também então aí la lá gente nós eu você vocês ele ela eles elas me te lhe meu minha seu sua nosso nossa vamos vou vai fazer fazendo feito ser estar ter tem poder pode dia até máximo mínimo agora hoje amanhã semana mês coisa coisas tipo assim né tá ok bom bem não sim só quando onde como porque'.split(' '));
+const norm=w=>w.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]/g,'');
+const DIAS=['domingo','segunda','terca','quarta','quinta','sexta','sabado'];
+function dataDoPrazo(txt){const low=norm(txt.replace(/\s+/g,'_')).replace(/_/g,' ');const base=new Date(S.inicio||Date.now());base.setHours(12,0,0,0);
+ const t=txt.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+ let m=t.match(/ate (o )?dia (\d{1,2})(?:\/(\d{1,2}))?/);if(m){const d=+m[2],mes=m[3]?+m[3]-1:null;let dt=new Date(base);if(mes!==null){dt.setMonth(mes,d);if(dt<base)dt.setFullYear(dt.getFullYear()+1)}else{dt.setDate(d);if(dt<base){dt=new Date(base.getFullYear(),base.getMonth()+1,d,12)}}return{dito:'até dia '+m[2]+(m[3]?'/'+m[3]:''),iso:iso(dt)}}
+ m=t.match(/ate (a |o )?(proxima )?(segunda|terca|quarta|quinta|sexta|sabado|domingo)/);if(m){const alvo=DIAS.indexOf(m[3]);const dt=new Date(base);let k=(alvo-dt.getDay()+7)%7;if(k===0||m[2])k+=k===0?7:0;dt.setDate(dt.getDate()+(k||7));return{dito:'até '+m[0].slice(4),iso:iso(dt)}}
+ if(/ate amanha/.test(t)){const dt=new Date(base);dt.setDate(dt.getDate()+1);return{dito:'até amanhã',iso:iso(dt)}}
+ if(/ate (o )?fim (do|desse|deste) mes/.test(t)){const dt=new Date(base.getFullYear(),base.getMonth()+1,0,12);return{dito:'até o fim do mês',iso:iso(dt)}}
+ if(/ate (o )?fim (da|dessa|desta) semana/.test(t)){const dt=new Date(base);dt.setDate(dt.getDate()+((5-dt.getDay()+7)%7));return{dito:'até o fim da semana',iso:iso(dt)}}
+ return null}
+const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const br=s=>s?`${s.slice(8,10)}/${s.slice(5,7)}/${s.slice(0,4)}`:'';
+/* título: o trecho de 2 a 4 palavras que mais se repete na conversa (o "assunto"); se nada se repete, as palavras depois do verbo */
+function tituloDe(i){const words=S.linhas[i].txt.split(/\s+/);const cand=[];
+ for(let n=4;n>=2;n--)for(let k=0;k+n<=words.length;k++){const g=words.slice(k,k+n);if(STOP.has(norm(g[0]))||STOP.has(norm(g[n-1]))||g.some(w=>/^(vai|vou|vamos|fazer|focar|entregar|prioridade|voce|prepara)$/i.test(norm(w))))continue;const chave=g.map(norm).join(' ');
+  const freq=S.linhas.filter((l,j)=>j!==i&&l.txt.split(/\s+/).map(norm).join(' ').includes(chave)).length;cand.push({t:g.join(' ').replace(/[.,!?;:]+$/,''),freq,n})}
+ cand.sort((a,b)=>b.freq-a.freq||b.n-a.n);if(cand.length&&cand[0].freq>0)return cap0(cand[0].t);
+ let frase=limpar(S.linhas[i].txt).replace(/^[A-ZÁÉÍÓÚÂÊÔÃÕ][a-záéíóúâêôãõç]+,\s*/,'').replace(/^(você|voce|eu|a gente|nós)\s+/i,'').replace(/[.!?]+$/,'');
+ const m=frase.match(/\b(?:fazer|prepar\w*|cri\w*|mont\w*|envi\w*|mand\w*|fal\w* com|resolv\w*|ver|vê|entreg\w*|levant\w*|organiz\w*|revis\w*|fech\w*|cuid\w* d[eoa]s?|termin\w*|ajust\w*|atualiz\w*|ligar para|ligue para|vou|vamos)\s+(.+)/i);
+ let ws=(m?m[1]:frase).split(/\s+/);while(ws.length&&STOP.has(norm(ws[0])))ws.shift();ws=ws.slice(0,5);while(ws.length&&STOP.has(norm(ws[ws.length-1])))ws.pop();
+ return cap0(ws.join(' ')||'Nova tarefa')}
+const cap0=t=>t.charAt(0).toUpperCase()+t.slice(1);
+function limpar(t){return t.replace(/^(então|entao|aí|ai|bom|tá|ok|olha)[,]?\s+/i,'').replace(/\b(esse|essa|isso|nesse|nessa)\s+(esse|essa|isso|nesse|nessa)\b/gi,'$2').replace(/\s+no máximo\s+/i,' ').replace(/\s*(até|ate)\s+(o\s+)?(dia\s+\d{1,2}(\/\d{1,2})?|segunda|terça|quarta|quinta|sexta|sábado|domingo|amanhã|o fim d[oa] (mês|semana))[.]?/i,'').replace(/\s{2,}/g,' ').trim().replace(/[,;]$/,'')}
+function extrair(){
+ const it=[];
+ S.linhas.forEach((l,i)=>{const low=l.txt.toLowerCase();
+  if(/fica decidido|decidimos|ficou decidido|ficou combinado|está decidido|vamos seguir com|aprovad/.test(low)){it.push({tipo:'Decisão',txt:l.txt,ts:l.t,st:null});return}
+  const prazo=dataDoPrazo(l.txt);
+  if(!(prazo||/\b(vou|vamos fazer|vamos focar|você (fica|faz|prepara|vê|manda|envia|cuida)|fica com|responsável|precisa(mos)?|tem que|temos que)\b/.test(low)))return;
+  let desc=cap(limpar(l.txt));const prox=S.linhas[i+1];
+  if(prox&&prox.t-l.t<20000&&/^(para|pra|porque|pois|assim)\b/i.test(prox.txt))desc=desc.replace(/[.]$/,'')+', '+prox.txt.charAt(0).toLowerCase()+prox.txt.slice(1);
+  const quem=(l.txt.match(/^([A-ZÁÉÍÓÚÂÊÔÃÕ][a-záéíóúâêôãõç]+),/)||[])[1]||(/\bvou\b/.test(low)?l.quem:'');
+  const t={tipo:'Tarefa',titulo:tituloDe(i),desc,ts:l.t,quem,prazo:prazo?prazo.iso:'',prazoDito:prazo?prazo.dito:'',st:null};
+  const igual=it.find(x=>x.tipo==='Tarefa'&&norm(x.titulo)===norm(t.titulo));
+  if(igual){if(t.prazo&&!igual.prazo){igual.prazo=t.prazo;igual.prazoDito=t.prazoDito}if(t.prazo){igual.desc=t.desc;igual.ts=t.ts}igual.vezes=(igual.vezes||1)+1;if(!igual.quem)igual.quem=t.quem}else it.push(t)});
+ return it}
+/* leitura pela IA de verdade (Claude), opcional: a chave fica só neste navegador */
+async function lerComIA(){
+ const key=($('#akey')&&$('#akey').value.trim())||localStorage.getItem('hm-teste-key')||'';if(!key){S.mostrarKey=true;pintarAta();return}
+ try{localStorage.setItem('hm-teste-key',key)}catch(e){}
+ S.lendo=true;pintarAta();
+ const hoje=iso(new Date(S.inicio||Date.now()));
+ const prompt=`Você recebe a transcrição de uma reunião da Hummm! Pizzas, feita em ${hoje}. Extraia as decisões e as tarefas combinadas.
+Regras: use só o que foi dito, não invente responsável, prazo nem detalhes. A transcrição automática tem erros; corrija o sentido com bom senso.
+Para cada tarefa: "titulo" curto (2 a 5 palavras, o nome da coisa a fazer, ex.: "Gerenciador de tarefas"), "descricao" em 1 ou 2 frases claras e corrigidas do que foi dito, "responsavel" (nome dito ou null), "prazo" (data AAAA-MM-DD calculada a partir de ${hoje}, ou null se não foi dito), "prazo_dito" (como foi falado, ou null), "ts" (o tempo [mm:ss] da fala principal).
+Junte em uma tarefa só quando várias falas forem sobre a mesma coisa.
+Responda SOMENTE com JSON: {"decisoes":[{"texto":"","ts":""}],"tarefas":[{"titulo":"","descricao":"","responsavel":null,"prazo":null,"prazo_dito":null,"ts":""}]}
+
+TRANSCRIÇÃO:
+${S.linhas.map(l=>`[${mmss(l.t)}] ${l.quem}: ${l.txt}`).join('\n')}`;
+ try{const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:'claude-sonnet-5-5',max_tokens:2000,messages:[{role:'user',content:prompt}]})});
+  const j=await r.json();if(!r.ok)throw new Error(j.error&&j.error.message||('HTTP '+r.status));
+  const txt=j.content.map(c=>c.text||'').join('');const d=JSON.parse(txt.slice(txt.indexOf('{'),txt.lastIndexOf('}')+1));
+  const seg=s=>{const m=String(s||'').match(/(\d+):(\d+)/);return m?(+m[1]*60+ +m[2])*1000:0};
+  S.itens=[...(d.decisoes||[]).map(x=>({tipo:'Decisão',txt:x.texto,ts:seg(x.ts),st:null,ia:1})),...(d.tarefas||[]).map(x=>({tipo:'Tarefa',titulo:x.titulo||'',desc:x.descricao||'',quem:x.responsavel||'',prazo:x.prazo||'',prazoDito:x.prazo_dito||'',ts:seg(x.ts),st:null,ia:1}))];
+  S.fonte='ia';salvar();toast('A IA leu a transcrição')}
+ catch(e){toast('Não deu para usar a IA: '+e.message);S.erroIA=e.message}
+ S.lendo=false;pintarAta()}
+function pintarAta(){
+ if(!S.itens){S.itens=extrair();S.fonte='palavras'}
+ const dec=S.itens.filter(x=>x.tipo==='Decisão'),tar=S.itens.filter(x=>x.tipo==='Tarefa');
+ const card=(x)=>{const i=S.itens.indexOf(x);const est=x.st==='ok'?' · confirmada':x.st==='no'?' · descartada':' · sugestão';
+  return x.tipo==='Decisão'?`<div class="item ${x.st==='ok'?'ok':x.st==='no'?'no':''}"><span class="k">Decisão${est}</span><input value="${esc(x.txt)}" data-f="txt" data-i="${i}" aria-label="Decisão"><div class="row"><small>dito em ${mmss(x.ts)}</small><span class="grow"></span>${botoes(x,i)}</div></div>`
+  :`<div class="item ${x.st==='ok'?'ok':x.st==='no'?'no':''}"><span class="k">Tarefa${est}${x.vezes?` · citada ${x.vezes} vezes`:''}</span>
+  <label class="lab">Título<input class="tt" value="${esc(x.titulo)}" data-f="titulo" data-i="${i}"></label>
+  <label class="lab">Descrição<textarea rows="3" data-f="desc" data-i="${i}">${esc(x.desc)}</textarea></label>
+  <div class="row"><label class="lab sm">Responsável<input value="${esc(x.quem||'')}" placeholder="não dito" data-f="quem" data-i="${i}"></label><label class="lab sm">Prazo<input type="date" value="${x.prazo||''}" data-f="prazo" data-i="${i}"></label></div>
+  <div class="row"><small>dito em ${mmss(x.ts)}${x.prazoDito?` · prazo falado: “${esc(x.prazoDito)}”`:''}</small><span class="grow"></span>${botoes(x,i)}</div></div>`};
+ const keyBox=S.mostrarKey?`<div class="note keyb"><b>Ler com a IA (Claude)</b><br>Cole uma chave da API da Anthropic. Ela fica só neste navegador. O texto da transcrição é enviado para a Anthropic para a IA ler.<div class="row" style="margin-top:6px"><input id="akey" type="password" placeholder="sk-ant-..." autocomplete="off"><button class="cb ok" id="usek">Ler</button></div></div>`:'';
+ $('#pbody').innerHTML=`<div class="note">${S.lendo?'A IA está lendo a transcrição…':S.fonte==='ia'?'<b>Lido pela IA (Claude).</b> Confira cada item antes de confirmar.':'Rascunho feito por <b>detecção simples de palavras</b>: o título é o assunto que mais se repetiu na conversa e o prazo é calculado do que foi falado. Para um resultado melhor, use <b>Ler com a IA</b>.'}${S.erroIA&&S.fonte!=='ia'?`<br><span style="color:#B91C1C">Último erro da IA: ${esc(S.erroIA)}</span>`:''}</div>${keyBox}
+ <h3>Tarefas (${tar.length})</h3>${tar.map(card).join('')||'<p class="small">Nenhuma tarefa encontrada.</p>'}
+ <h3>Decisões (${dec.length})</h3>${dec.map(card).join('')||'<p class="small">Nenhuma frase de decisão encontrada.</p>'}
+ <button class="btng" id="addit" style="margin-top:8px">+ Adicionar tarefa</button>`;
+ const b=$('#pbody');
+ b.querySelectorAll('[data-f]').forEach(e=>e.onchange=()=>{S.itens[+e.dataset.i][e.dataset.f]=e.value;salvar()});
+ b.querySelectorAll('[data-ok]').forEach(e=>e.onclick=()=>{S.itens[+e.dataset.ok].st='ok';salvar();pintarAta()});
+ b.querySelectorAll('[data-no]').forEach(e=>e.onclick=()=>{S.itens[+e.dataset.no].st='no';salvar();pintarAta()});
+ b.querySelectorAll('[data-u]').forEach(e=>e.onclick=()=>{S.itens[+e.dataset.u].st=null;salvar();pintarAta()});
+ $('#addit').onclick=()=>{S.itens.unshift({tipo:'Tarefa',titulo:'',desc:'',ts:Date.now()-S.inicio,quem:'',prazo:'',st:null});salvar();pintarAta();const f=b.querySelector('.tt');f&&f.focus()};
+ if($('#usek'))$('#usek').onclick=lerComIA;
+ $('#pfoot').innerHTML=`<span class="stats">${S.itens.filter(x=>x.st==='ok').length} confirmados · ${S.itens.filter(x=>!x.st).length} pendentes</span><button class="btng" id="ia" ${S.lendo||!S.linhas.length?'disabled':''}>Ler com a IA</button><button class="btng" id="ref">Ler de novo</button><button class="btng" id="cp">${ic('copy')}Copiar</button><button class="btng" id="dl">${ic('down')}Baixar</button>`;
+ $('#ia').onclick=()=>{if(localStorage.getItem('hm-teste-key'))lerComIA();else{S.mostrarKey=true;pintarAta();setTimeout(()=>$('#akey')&&$('#akey').focus(),20)}};
+ $('#ref').onclick=()=>{S.itens=extrair();S.fonte='palavras';salvar();pintarAta();toast('Transcrição lida de novo')};
+ $('#cp').onclick=()=>copiar(textoAta());$('#dl').onclick=()=>baixar(textoAta(),'ata');
+}
+const botoes=(x,i)=>x.st?`<button class="cb" data-u="${i}">desfazer</button>`:`<button class="cb ok" data-ok="${i}">Confirmar</button><button class="cb" data-no="${i}">Descartar</button>`;
+function textoAta(){const ok=(S.itens||[]).filter(x=>x.st==='ok');
+ return `ATA (rascunho) · ${S.reuniao}\n${new Date(S.inicio).toLocaleString('pt-BR')} · duração ${mmss((S.fim||Date.now())-S.inicio)}\nParticipantes: ${S.falantes.join(', ')}\n\nTAREFAS\n${ok.filter(x=>x.tipo==='Tarefa').map(x=>`- ${x.titulo||'(sem título)'}\n  Descrição: ${x.desc||'—'}\n  Responsável: ${x.quem||'não dito'} · Prazo: ${x.prazo?br(x.prazo):'não dito'} [${mmss(x.ts)}]`).join('\n')||'- nenhuma confirmada'}\n\nDECISÕES\n${ok.filter(x=>x.tipo==='Decisão').map(x=>`- ${x.txt} [${mmss(x.ts)}]`).join('\n')||'- nenhuma confirmada'}\n`}
+
+/* ---------- avaliação do teste ---------- */
+function pintarAv(){
+ const ed=S.linhas.filter(l=>l.editada).length;
+ $('#pbody').innerHTML=`<div class="note">Use esta aba para registrar como a transcrição se saiu. O relatório baixado junta a nota, os números e a transcrição.</div>
+ <h3>Números do teste</h3><p class="small" style="line-height:1.7">Duração: <b>${mmss((S.fim||Date.now())-S.inicio)}</b><br>Trechos transcritos: <b>${S.linhas.length}</b> · palavras: <b>${palavras()}</b><br>Trechos que você corrigiu: <b>${ed}</b>${S.linhas.length?` (${Math.round(ed/S.linhas.length*100)}%)`:''}<br>Reconexões do reconhecimento: <b>${S.reinicios}</b> · erros: <b>${S.erros}</b><br>Idioma: <b>${S.lang}</b> · navegador: <b>${navegador()}</b></p>
+ <h3>Nota para a transcrição</h3><div class="stars">${[1,2,3,4,5].map(n=>`<button class="${S.nota===n?'on':''}" data-n="${n}">${n}</button>`).join('')}</div><p class="small">1 = não deu para entender · 5 = quase perfeita</p>
+ <h3>Observações</h3><label class="fl"><textarea id="obs" rows="4" placeholder="Ex.: errou nomes das lojas; atrasou uns 3 segundos; funcionou bem com 2 pessoas falando">${esc(S.obs)}</textarea></label>`;
+ document.querySelectorAll('.stars button').forEach(b=>b.onclick=()=>{S.nota=+b.dataset.n;salvar();pintarAv()});
+ $('#obs').oninput=e=>{S.obs=e.target.value;salvar()};
+ $('#pfoot').innerHTML=`<span class="stats">Fica salvo neste navegador</span><button class="btng" id="dl">${ic('down')}Baixar relatório do teste</button>`;
+ $('#dl').onclick=()=>baixar(`RELATÓRIO DE TESTE · Hummm! Meeting Intelligence\nTestador: ${S.nome}\nNota: ${S.nota||'sem nota'}/5\nObservações: ${S.obs||'—'}\nTrechos: ${S.linhas.length} · palavras: ${palavras()} · corrigidos: ${ed} · reconexões: ${S.reinicios} · erros: ${S.erros}\nIdioma: ${S.lang} · navegador: ${navegador()}\n\n`+textoAta()+'\n\nTRANSCRIÇÃO\n'+textoTranscricao(),'relatorio-teste');
+}
+const navegador=()=>{const u=navigator.userAgent;return /Edg\//.test(u)?'Edge':/OPR\//.test(u)?'Opera':/Chrome\//.test(u)?'Chrome':/Safari\//.test(u)?'Safari':/Firefox\//.test(u)?'Firefox':'outro'};
+
+/* ---------- encerrar, copiar, baixar ---------- */
+function encerrar(){if(S.encerrada){S.tab='ata';pintar();return}
+ if(!confirm('Encerrar a reunião e montar o rascunho da ata?'))return;
+ S.encerrada=true;S.fim=Date.now();try{S.rec&&S.rec.stop()}catch(e){}S.stream.getTracks().forEach(t=>t.stop());
+ $('#livebadge').innerHTML='Reunião encerrada';$('#mytile').classList.remove('talk');status('reunião encerrada');S.itens=extrair();S.tab='ata';salvar();ui();toast('Rascunho da ata pronto');
+}
+function copiar(t){try{navigator.clipboard.writeText(t).catch(()=>{})}catch(e){}toast('Copiado')}
+function baixar(t,n){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/plain;charset=utf-8'}));a.download=`${n}-${new Date(S.inicio||Date.now()).toISOString().slice(0,16).replace(/[:T]/g,'-')}.txt`;document.body.appendChild(a);a.click();a.remove();toast('Arquivo baixado')}
+</script>
+</body>
+</html>

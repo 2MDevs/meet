@@ -1,0 +1,11 @@
+[Unit]
+Description=Hummm! Meeting Intelligence - verificar o GitHub a cada 1 minuto
+
+[Timer]
+OnBootSec=30s
+OnUnitActiveSec=60s
+AccuracySec=5s
+Persistent=true
+
+[Install]
+WantedBy=timers.target

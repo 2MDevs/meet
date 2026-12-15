@@ -687,6 +687,20 @@ body.live-on .upanel{background:#050506;border-color:#1F1F23}body.live-on .ub b{
  .livemenu{display:grid!important}
 }
 .livemenu{display:none;position:absolute;left:10px;top:8px;z-index:5;width:36px;height:36px;border-radius:10px;border:0;background:#18181B;color:#fff;place-items:center}
+.icard{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.icard.big{margin-bottom:14px}
+.ich{display:flex;gap:12px;align-items:flex-start}.ich>div{display:flex;flex-direction:column;gap:3px;min-width:0}.ich b{font-size:15px}.ich small{color:var(--ink3);font-size:13px;line-height:1.45}
+.ilogo{width:40px;height:40px;border-radius:12px;color:#fff;display:grid;place-items:center;font-weight:600;font-size:14px;flex:none}
+.icf{display:flex;align-items:center;gap:8px;margin-top:auto}.icf .btng{margin-left:auto;text-decoration:none}
+.ist{font-size:12px;border-radius:99px;padding:3px 10px;font-weight:500}.ist.on{background:#ECFDF5;color:#047857}.ist.wait{background:#F4F4F5;color:var(--ink2)}
+.igrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.ivrow{display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px;border-top:1px solid #F0F0F2;padding-top:10px}.ivrow>div{display:flex;flex-direction:column;gap:2px;min-width:0}.ivrow small{color:var(--ink3);font-size:12px}.ivrow b{font-size:14px;font-weight:500;overflow:hidden;text-overflow:ellipsis}.ivrow a{color:inherit}
+.ivrow code,.itab code{font-size:12px;background:#F4F4F5;border-radius:6px;padding:1px 6px}
+.okdot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#059669;margin-right:6px}
+.ih{margin:6px 0 0;font-size:13px;color:var(--ink2)}
+.itab{width:100%;border-collapse:collapse;font-size:13px}.itab th{text-align:left;color:var(--ink3);font-weight:500;padding:6px 8px;border-bottom:1px solid var(--line)}.itab td{padding:7px 8px;border-bottom:1px solid #F4F4F5;vertical-align:top}
+.ivoff{background:#F7F7F8;border-radius:12px;padding:12px 14px;font-size:14px;color:var(--ink2);line-height:1.5}
+@media (max-width:760px){.ivrow{grid-template-columns:1fr}.ich{flex-wrap:wrap}.ich .btnp{width:100%}.itab th:nth-child(2),.itab td:nth-child(2){display:none}}
 </style>
 </head>
 <body>
@@ -1091,6 +1105,7 @@ const TELAS7=[['chat','Conversar com a IA','chat'],['kanban','Kanban','todo'],['
 function go(setor,tela){if(setor){S.setor=setor}S.tela=tela||S.tela;S.as=null;S.pop=null;S.cfg=false;S.menu=null;if(tela)S.drawer=false;
  if(!canSee(S.setor))S.tela='bloq';else if(S.tela==='bloq')S.tela='chat';
  if(S.tela==='enc'&&S.setor!=='geral')S.tela='chat';
+ if(S.tela==='integ'){S.verCarregado=false;if(!isAdmin())S.tela='chat'}
  const c=DB.chats.find(x=>x.id===DB.chatId);if(!c||c.setor!==S.setor){const f=DB.chats.find(x=>x.setor===S.setor);DB.chatId=f?f.id:'new'}
  render();const sc=$('.scroll');if(sc)sc.scrollTop=0}
 function nav(t){go(null,t)}
@@ -1115,6 +1130,7 @@ function sideBar(){const el=$('#side');if(!el)return;const s=SET(S.setor);
  <div class="sgrp">IA do setor</div>
  ${s.geral?`<button class="sit ${S.tela==='enc'?'on':''}" onclick="go(null,'enc')">${ic('route',16)}<span>Encaminhados pela IA</span>${encN?`<i class="scnt">${encN}</i>`:''}</button>`:''}
  ${TELAS7.map(([id,n,i])=>`<button class="sit ${S.tela===id?'on':''}" onclick="go(null,'${id}')">${ic(i,16)}<span>${id==='memoria'&&s.geral?'Memória da empresa':n}</span>${id==='gestao'&&TV().some(x=>!x.own&&x.st!=='concluida')?`<i class="scnt">${TV().filter(x=>!x.own&&x.st!=='concluida').length}</i>`:''}</button>`).join('')}
+ ${isAdmin()?`<div class="sgrp">Administração</div><button class="sit ${S.tela==='integ'?'on':''}" onclick="go(null,'integ')">${ic('gear',16)}<span>Integrações</span></button>`:''}
  <button class="sgrp tg" onclick="S.asOpen=${!open};render()" aria-expanded="${open}">${ic(open?'down':'right',12)} Assuntos <em>${as.length}</em><span class="grow"></span><i onclick="event.stopPropagation();novoAssunto()" title="Novo assunto" class="plusi">${ic('plus',13)}</i></button>
  ${open?as.map(a=>`<button class="sit as ${S.tela==='assunto'&&S.as===a.id?'on':''}" onclick="openAs('${a.id}')"><i class="sd st-${a.st}"></i><span>${esc(a.t)}${s.geral?`<small>${esc(SET(a.setor).n)}</small>`:''}</span>${a.ia?'<i class="iab">IA</i>':''}</button>`).join('')||'<p class="sideempty">Nenhum assunto ainda.</p>':''}
  </div>${userPanel()}`}
@@ -1123,7 +1139,7 @@ function userPanel(){return `<div class="upanel"><button class="ub" onclick="con
 function topbar(){
  const s=SET(S.setor),t=TELAS7.find(x=>x[0]===S.tela),c=curChat();
  const ham=`<button class="ham" onclick="S.drawer=true;render()" aria-label="Abrir setores">${ic('menu',20)}</button>`;
- const title=S.tela==='assunto'?'Assunto':S.tela==='enc'?'Encaminhados pela IA':S.tela==='bloq'?'Setor trancado':t?t[1]:'';
+ const title=S.tela==='assunto'?'Assunto':S.tela==='enc'?'Encaminhados pela IA':S.tela==='bloq'?'Setor trancado':S.tela==='integ'?'Integrações':t?t[1]:'';
  $('#top').innerHTML=ham+(S.tela==='chat'
  ?`<span class="crumb">${esc(s.n)}</span><div class="menuwrap"><button class="sess menubtn" onclick="event.stopPropagation();S.menu=S.menu==='chats'?null:'chats';render()">${esc(c?c.t:'Nova conversa')} ${ic('down',16)}</button>${S.menu==='chats'?`<div class="menu" role="menu"><button onclick="newChat()">${ic('plus',14)} Nova conversa</button><hr>${DB.chats.filter(x=>x.setor===S.setor).map(x=>`<button class="${x.id===DB.chatId?'cur':''}" onclick="openChat('${x.id}')">${esc(x.t)}<small>${x.msgs.length?Math.ceil(x.msgs.length/2)+' perguntas':'exemplo'}</small></button>`).join('')}</div>`:''}</div><div class="grow"></div><span class="demo">Protótipo · dados fictícios</span><span id="aitop"></span><button class="ghost" onclick="enterLive()"><span class="dot"></span><span class="lg1">Entrar na sala</span><span class="lg2">Sala</span></button>`
  :`<span class="crumb">${esc(s.n)}</span><span style="font-weight:600">${title}</span><div class="grow"></div><span class="demo">Protótipo · dados fictícios</span><span id="aitop"></span>`);
@@ -1274,6 +1290,37 @@ function contaCfg(tab){S.menu=null;tab=tab||'conta';const tabs=[['conta','Minha 
 function settings(){contaCfg('apar')}
 function userMenu(){contaCfg()}
 
+
+/* ---------- Integrações (só administradores): atualização do sistema e conexões ---------- */
+const isAdmin=()=>DB.me.cargo==='Diretoria';
+const relT=iso=>{if(!iso)return '—';const s=Math.round((Date.now()-new Date(iso))/1000);if(s<60)return `há ${Math.max(s,1)} s`;if(s<3600)return `há ${Math.round(s/60)} min`;if(s<86400)return `há ${Math.round(s/3600)} h`;return new Date(iso).toLocaleString('pt-BR')};
+const dataBR=iso=>iso?new Date(iso).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}):'—';
+async function carregarVersao(){try{const r=await fetch('api/versao',{cache:'no-store'});if(!r.ok)throw 0;S.ver=await r.json();S.verErro=null}catch(e){S.ver=null;S.verErro=location.protocol==='file:'?'arquivo':'servidor'}S.verCarregado=true;if(S.tela==='integ')$('#view').innerHTML=integ()}
+async function verificarAgora(){if(S.verificando)return;S.verificando=true;$('#view').innerHTML=integ();
+ try{const r=await fetch('api/atualizar',{method:'POST'});const j=await r.json();if(j.commit)S.ver=j;
+  toast(r.status===429?j.erro:j.ultimo_resultado==='atualizado'?`Sistema atualizado para a versão ${j.commit}. Recarregue a página para ver.`:j.ultimo_resultado==='erro'?'Não consegui falar com o GitHub agora':'Já está na versão mais nova')}
+ catch(e){toast('A verificação só funciona com o sistema no servidor')}
+ S.verificando=false;if(S.tela==='integ')$('#view').innerHTML=integ()}
+setInterval(()=>{if(S.tela==='integ'&&!S.verificando)carregarVersao()},15000);
+function integ(){
+ if(!isAdmin())return `<div class="lockpg">${ic('lock',34)}<h2 class="h2">Só administradores</h2><p class="lead">A tela de Integrações fica disponível para o cargo Diretoria.</p></div>`;
+ if(!S.verCarregado){carregarVersao()}
+ const v=S.ver,repo='https://github.com/2MDevs/meet';
+ const upd=v&&v.commit?`<div class="ivrow"><div><small>Versão no ar</small><b><a href="${repo}/commit/${esc(v.commit_completo)}" target="_blank" rel="noopener"><code>${esc(v.commit)}</code></a> ${esc(v.mensagem)}</b></div><div><small>Publicada</small><b>${dataBR(v.data_commit)}</b></div><div><small>Última verificação</small><b>${relT(v.verificado_em)}</b></div></div>
+   <div class="ivrow"><div><small>Atualização automática</small><b><i class="okdot"></i>Ligada · verifica a cada ${v.intervalo_min||1} minuto</b></div><div><small>Origem</small><b>2MDevs/meet · branch ${esc(v.branch||'main')}</b></div><div><small>Último resultado</small><b>${{atualizado:'Atualizado',erro:'Erro ao falar com o GitHub','sem novidades':'Sem novidades'}[v.ultimo_resultado]||'—'}</b></div></div>
+   <h4 class="ih">Histórico de atualizações</h4>${(v.historico||[]).length?`<table class="itab"><thead><tr><th>Quando</th><th>Como</th><th>Versão</th><th>O que mudou</th></tr></thead><tbody>${v.historico.map(h=>`<tr><td>${dataBR(h.quando)}</td><td>${h.origem==='manual'?'Botão':'Automática'}</td><td>${h.resultado==='erro'?'<span class="lt2">erro</span>':`<code>${esc(h.de)}</code> → <code>${esc(h.para)}</code>`}</td><td>${esc(h.mensagem||'')}</td></tr>`).join('')}</tbody></table>`:'<p class="mnote">Nenhuma atualização desde a instalação.</p>'}`
+  :S.verCarregado?`<div class="ivoff">${S.verErro==='arquivo'?'Você abriu o protótipo pelo arquivo. A atualização automática funciona quando o sistema está no servidor (VPS): cada mudança aprovada na branch <b>main</b> do GitHub entra no ar sozinha em até 1 minuto.':'Não consegui ler o estado da atualização no servidor. Confira se o serviço <code>meet-api</code> está ligado.'}</div>`:'<p class="mnote">Carregando…</p>';
+ const card=(sig,cor,n,d,st,extra)=>`<div class="icard"><div class="ich"><span class="ilogo" style="background:${cor}">${sig}</span><div><b>${n}</b><small>${d}</small></div></div><div class="icf"><span class="ist ${st[0]}">${st[1]}</span>${extra||''}</div></div>`;
+ return phd('Integrações','Conexões do sistema e atualização pelo GitHub. Só administradores veem esta tela.')+
+ `<div class="icard big"><div class="ich"><span class="ilogo" style="background:#141416">${ic('down',18)}</span><div><b>Atualização do sistema</b><small>O servidor busca as mudanças aprovadas no GitHub e se atualiza sozinho, sem precisar entrar no terminal.</small></div><span class="grow"></span><button class="btnp" ${S.verificando||!v||!v.commit?'disabled':''} onclick="verificarAgora()">${S.verificando?'Verificando…':'Verificar agora'}</button></div>${upd}</div>
+ <div class="igrid">
+  ${card('Tr','#0F766E','Transcrição de voz','Hoje: reconhecimento de voz do navegador (Chrome/Edge). O áudio vai para o Google ou a Microsoft.',['on','Em teste'],`<a class="btng" href="teste-transcricao.html" target="_blank" rel="noopener">Abrir teste</a>`)}
+  ${card('Cl','#C2410C','IA Claude (Anthropic)','Lê a transcrição e monta a ata, as tarefas e os encaminhamentos.',['wait','Próxima fase'])}
+  ${card('Ge','#1D4ED8','IA Gemini (Google)','Ouve a sala ao vivo e separa os assuntos.',['wait','Próxima fase'])}
+  ${card('Me','#57534E','Google Meet','Levar a IA para reuniões feitas no Meet.',['wait','Próxima fase'])}
+  ${card('GP','#7C3AED','Gestão de Processos','Enviar as tarefas confirmadas para a plataforma da Hummm!.',['wait','Próxima fase'])}
+ </div>`}
+
 /* ---------- render ---------- */
 function render(){
  const guestMode=S.tela==='convite'||S.tela==='tchau'||!!S.guest;
@@ -1281,8 +1328,8 @@ function render(){
  if(!guestMode){srvBar();sideBar()}
  topbar();
  const Lv=S.tela==='live';const main=document.querySelector('.main');main.classList.toggle('dark',Lv&&!L.fim);document.body.classList.toggle('live-on',Lv&&!L.fim);$('#top').style.display=(Lv&&!L.fim)||guestMode?'none':'';
- const sc=$('.scroll');sc.classList.toggle('full',(Lv&&!L.fim)||guestMode);sc.classList.toggle('wide',['kanban','gestao','memoria','enc'].includes(S.tela)||(Lv&&L.fim));
- const f={chat,live,kanban,gestao,memoria,enc:encScreen,bloq,convite:conviteScreen,tchau,assunto:()=>assunto(S.as)}[S.tela]||chat;
+ const sc=$('.scroll');sc.classList.toggle('full',(Lv&&!L.fim)||guestMode);sc.classList.toggle('wide',['kanban','gestao','memoria','enc','integ'].includes(S.tela)||(Lv&&L.fim));
+ const f={chat,live,kanban,gestao,memoria,integ,enc:encScreen,bloq,convite:conviteScreen,tchau,assunto:()=>assunto(S.as)}[S.tela]||chat;
  $('#view').innerHTML=f();
  $('#bottom').innerHTML=S.tela==='chat'&&curChat()&&curChat().msgs.length?composer('Pergunte sobre as reuniões e os assuntos de '+SET(S.setor).n+'…'):'';
  if(guestMode)$('#dock').innerHTML='';else dock();

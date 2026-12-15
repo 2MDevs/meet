@@ -1,0 +1,11 @@
+[Unit]
+Description=Hummm! Meeting Intelligence - API da tela Integrações
+After=network.target
+
+[Service]
+ExecStart=/usr/bin/python3 /opt/meet/deploy/meet-api.py
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

@@ -11,8 +11,10 @@ A IA participa de todas as reuniões, transcreve o que é falado, separa os assu
 | Pasta | O que é |
 |---|---|
 | `prototipo/index.html` | Protótipo navegável (v0.7). Abra direto no navegador, sem instalar nada. |
+| `prototipo/teste-transcricao.html` | Teste real da sala: câmera, microfone e transcrição ao vivo, com rascunho de ata. |
+| `deploy/` | Instalação na VPS com atualização automática pelo GitHub. |
 | `docs/` | Pacote de definição do produto (v0.4, em PDF e em texto) e capturas das telas. |
-| `tests/test_prototipo.py` | Teste automático que clica em todas as funções do protótipo, no computador e no celular. |
+| `tests/` | Testes automáticos do protótipo e da página de transcrição. |
 
 ## Como abrir o protótipo
 
@@ -36,6 +38,40 @@ O que você muda fica guardado só no seu navegador. Para voltar ao começo, use
 - **Link de convite:** a pessoa entra sem conta, só informando o nome. Convidados não veem a memória nem as tarefas da empresa.
 - **A IA não pode ser pausada.** Todos são avisados ao entrar de que a reunião é transcrita.
 - **Configurações:** há as configurações da conta e as configurações de cada setor.
+
+## Colocar no ar (VPS)
+
+Precisa de um subdomínio com registro **A** apontando para o IP da VPS. A câmera e o microfone só funcionam com HTTPS.
+
+```bash
+git clone --depth 20 https://github.com/2MDevs/meet.git /opt/meet
+sudo bash /opt/meet/deploy/instalar.sh meet.seudominio.com.br seu@email.com
+```
+
+O instalador:
+- instala o que faltar (git, nginx, python3, certbot);
+- cria o site no nginx sem mexer nos outros sites;
+- emite o HTTPS;
+- liga a atualização automática.
+
+## Atualização automática
+
+- A cada 1 minuto a VPS confere a branch `main` do GitHub. Se houver mudança aprovada, ela baixa e o site já fica com a versão nova. Ninguém precisa entrar no terminal.
+- O GitHub não guarda nenhuma senha ou chave da VPS: é a VPS que busca.
+- **Tela Integrações** (só para administradores, cargo Diretoria) mostra:
+  - a versão no ar;
+  - a última verificação;
+  - o histórico de atualizações;
+  - o botão **Verificar agora**.
+- No terminal, se precisar: `journalctl -u meet-update.service -n 20` (histórico) e `systemctl status meet-update.timer meet-api` (serviços).
+
+| Arquivo | O que faz |
+|---|---|
+| `deploy/atualizar.sh` | Busca a `main`, atualiza e grava o estado em `/var/lib/meet/versao.json`. |
+| `deploy/meet-update.timer` / `.service` | Roda o `atualizar.sh` a cada 1 minuto. |
+| `deploy/meet-api.py` / `meet-api.service` | API mínima (só Python) da tela Integrações: `GET /api/versao` e `POST /api/atualizar`. |
+| `deploy/nginx-meet.conf` | Site no nginx. Publica só a pasta `prototipo/`. |
+| `deploy/instalar.sh` | Instala tudo de uma vez. |
 
 ## Rodar os testes
 

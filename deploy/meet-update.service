@@ -1,0 +1,7 @@
+[Unit]
+Description=Hummm! Meeting Intelligence - atualizar site pelo GitHub
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/opt/meet/deploy/atualizar.sh automatica
