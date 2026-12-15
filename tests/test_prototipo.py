@@ -74,6 +74,10 @@ async def m():
     # criar setor
     await pg.click(".sv.add"); await pg.fill("#ns_n","RH"); await pg.click(".mbox .btnp:has-text('Criar')"); await ok("criar setor", "RH" in await pg.inner_text(".shd"))
     await pg.click(".sit:has-text('Memória')"); await ok("memória vazia sem erro", await pg.locator(".empty2").count()==1)
+    await pg.click(".uic[aria-label='Configurações da conta']"); await pg.select_option("#cc_c","Diretoria"); await pg.click(".mbox .btnp:has-text('Salvar')"); await pg.keyboard.press("Escape")
+    await pg.click(".sit:has-text('Integrações')"); await pg.wait_for_timeout(300); await ok("integrações (admin)", "Atualização do sistema" in await pg.inner_text("#view"))
+    await pg.click(".uic[aria-label='Configurações da conta']"); await pg.select_option("#cc_c","Marketing"); await pg.click(".mbox .btnp:has-text('Salvar')"); await pg.keyboard.press("Escape")
+    await ok("integrações escondida para não admin", await pg.locator(".sit:has-text('Integrações')").count()==0)
     await ok("sem erros JS", not errs); errs and res.append(str(errs[:3]))
     # celular
     mp=await b.new_page(viewport={"width":390,"height":844},is_mobile=True,has_touch=True)
