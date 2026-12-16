@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Hummm! Meeting Intelligence — Protótipo v0.7 setores (dados fictícios)</title>
+<title>Hummm! Meeting Intelligence — Protótipo v0.7 setores + login (dados fictícios)</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5/400.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5/500.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5/600.css">
@@ -655,6 +655,38 @@ label.cbtn{cursor:pointer}
 .gcard .lnk{align-self:center;font-size:13px}
 .gwarn{display:flex;gap:10px;align-items:flex-start;background:#FFF7F3;border:1px solid #FBD5C4;border-radius:12px;padding:10px 12px;font-size:13px;color:#7C2D12}
 .btnp.wide{width:100%;padding:12px}
+/* ---------- login, cadastro e recuperação de senha ---------- */
+.apage{min-height:100%;display:grid;grid-template-columns:minmax(320px,1fr) minmax(360px,1.1fr);background:#F7F7F8}
+.abrand{background:#0B0B0C;color:#fff;padding:40px 48px;display:flex;flex-direction:column;gap:18px}
+.abrand .logo{border-color:#3F3F46;color:#A1A1AA}
+.abrand h1{font-size:34px;line-height:1.15;letter-spacing:-.03em;margin:auto 0 0;font-weight:600;max-width:440px}
+.abrand h1 em{font-style:normal;color:var(--cl)}
+.abrand p{color:#A1A1AA;margin:0;max-width:420px;line-height:1.5}
+.abrand ul{list-style:none;padding:0;margin:8px 0 auto;display:flex;flex-direction:column;gap:12px;max-width:420px}
+.abrand li{display:flex;gap:10px;align-items:flex-start;color:#E4E4E7;font-size:14px;line-height:1.45}
+.abrand li .i{flex:none;width:18px;height:18px;margin-top:1px;color:var(--cl)}
+.abrand small{color:#71717A;font-size:12px}
+.aside2{display:grid;place-items:center;padding:24px}
+.aform{width:min(400px,100%);display:flex;flex-direction:column;gap:6px}
+.aform .h2{margin:0}.aform .lead{margin:0 0 10px}
+.aform .fl{margin:4px 0}
+.pw{position:relative;display:block}.pw input{padding-right:70px}
+.pw button{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:none;color:var(--ink2);font-size:12px;font-weight:500;cursor:pointer;padding:6px 8px;border-radius:8px}
+.pw button:hover{background:#F4F4F5}
+.arow{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px;margin:2px 0 6px}
+.arow label{display:flex;gap:6px;align-items:center;color:var(--ink2);cursor:pointer}
+.alnk{border:0;background:none;color:var(--ink);font:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:0}
+.aerr{min-height:0;margin:0;color:#B91C1C;font-size:13px}.aerr:empty{display:none}
+.aerr:not(:empty){background:#FEF2F2;border:1px solid #FECACA;border-radius:10px;padding:8px 10px}
+.aok{background:#F0FDF4;border:1px solid #BBF7D0;color:#166534;border-radius:10px;padding:8px 10px;font-size:13px}
+.adiv{display:flex;align-items:center;gap:10px;color:var(--ink3);font-size:12px;margin:8px 0}.adiv:before,.adiv:after{content:"";flex:1;height:1px;background:var(--line)}
+.afoot{display:flex;justify-content:center;flex-wrap:wrap;gap:6px;font-size:14px;color:var(--ink2);margin:10px 0 0}
+body.auth .bottom,body.auth #dock{display:none}
+.ahint{font-size:12px;color:var(--ink3);font-weight:400}
+.pwbar{display:flex;gap:4px;margin-top:4px}.pwbar i{flex:1;height:4px;border-radius:4px;background:#E4E4E7}
+.pwbar.s1 i:nth-child(-n+1){background:#EF4444}.pwbar.s2 i:nth-child(-n+2){background:#F59E0B}.pwbar.s3 i:nth-child(-n+3){background:#22C55E}
+.code{letter-spacing:.4em;font-size:20px !important;text-align:center;font-variant-numeric:tabular-nums}
+@media (max-width:860px){.apage{grid-template-columns:1fr}.abrand{padding:22px 20px;gap:8px}.abrand h1{font-size:22px;margin:4px 0 0}.abrand ul,.abrand>small{display:none}.aside2{align-items:start;padding:20px 16px 32px}}
 .gnote{display:none}
 body.guest .srv,body.guest .side{display:none}
 body.guest .app{grid-template-columns:minmax(0,1fr)!important}
@@ -1232,7 +1264,7 @@ function conviteScreen(){const c=S.convite||{t:'Reunião',setor:'geral'};return 
  <label class="fl">Seu nome<input id="gnome" placeholder="Como quer ser chamado" maxlength="40" onkeydown="if(event.key==='Enter')entrarConvidado()"></label>
  <div class="gwarn">${ic('live',16)}<span>A IA da Hummm! participa desta reunião e transcreve o que for falado, para gerar a ata. Ao entrar, você concorda com isso.</span></div>
  <button class="btnp wide" onclick="entrarConvidado()">Entrar na reunião</button>
- <button class="lnk mut" onclick="S.tela='chat';S.convite=null;render()">Voltar ao protótipo (você é Fábio)</button></div></div>`}
+ <button class="lnk mut" onclick="S.tela=logado()?'chat':'login';S.convite=null;render()">${logado()?'Voltar ao protótipo (você é '+esc(DB.me.nome.split(' ')[0])+')':'Tem conta na Hummm!? Entrar'}</button></div></div>`}
 function entrarConvidado(){const n=$('#gnome').value.trim();if(!n){$('#gnome').focus();toast('Informe seu nome');return}S.guest={nome:n};L.setor=S.convite.setor;L.foco=focoDe(L.setor);L.fim=false;S.vista='mesa';S.tela='live';render();toast('Você entrou como convidado')}
 const focoDe=sid=>{const s=SET(sid);const l=DB.assuntos.filter(a=>s.geral||a.setor===sid);const f=l.find(a=>a.id==='0012')||l.find(a=>a.st==='andamento')||l[0];return f?f.id:'0012'};
 const meetName=()=>{const s=SET(L.setor||S.setor);return s.geral?'Reunião Geral':'Reunião de '+s.n};
@@ -1261,7 +1293,7 @@ function publicarAta(){
  let n=0;const setores=new Set();L.ata.tf.filter(t=>t.st==='ok').forEach(t=>{DB.tarefas.unshift({id:'T-'+(++DB.seq.task),t:t.t,as:t.as,own:t.own||null,st:'afazer',pz:t.pz||'',ts:t.ts,acc:0,ia:t.own?0:1});const a=asOf(t.as);if(a){a.reun++;a.ult='04/12';if(a.st==='novo'||a.st==='aprovacao'||a.st==='concluido'){a.st='andamento';a.ia=0}setores.add(SET(a.setor).n)}n++});
  save();L.fim=false;L.ata=null;S.tela='kanban';S.kb='assuntos';S.as=null;render();toast(`Ata publicada: ${n} tarefa(s) enviadas${setores.size?' para '+[...setores].join(', '):''}`);
 }
-function tchau(){return `<div class="gpage"><div class="gcard"><h2 class="h2">Você saiu da reunião</h2><p class="lead">Obrigado, ${esc(S.guest.nome)}. A ata fica com a equipe da Hummm!.</p><button class="btnp wide" onclick="S.guest=null;S.tela='chat';render()">Voltar ao protótipo</button></div></div>`}
+function tchau(){return `<div class="gpage"><div class="gcard"><h2 class="h2">Você saiu da reunião</h2><p class="lead">Obrigado, ${esc(S.guest.nome)}. A ata fica com a equipe da Hummm!.</p><button class="btnp wide" onclick="S.guest=null;S.tela=logado()?'chat':'login';render()">Voltar ao protótipo</button></div></div>`}
 
 /* ---------- configurações do setor ---------- */
 function setorCfg(id,tab){S.menu=null;const s=SET(id);tab=tab||'geral';
@@ -1283,9 +1315,9 @@ function contaCfg(tab){S.menu=null;tab=tab||'conta';const tabs=[['conta','Minha 
   <div class="krow"><span>E-mail</span><b>${S.showMail?esc(DB.me.email):'••••••@exemplo.com'}</b><button class="lnk" onclick="S.showMail=!S.showMail;contaCfg('conta')">${S.showMail?'Ocultar':'Mostrar'}</button></div>
   <label class="fl">Nome de exibição<input id="cc_n" value="${esc(DB.me.nome)}"></label>
   <label class="fl">Cargo <small class="mut">(no sistema real quem define é a diretoria; aqui serve para testar os setores trancados)</small><select id="cc_c">${CARGOS.map(c=>`<option ${DB.me.cargo===c?'selected':''}>${c}</option>`).join('')}</select></label>
-  <div class="mact"><button class="btnp" onclick="DB.me.nome=$('#cc_n').value.trim()||DB.me.nome;DB.me.cargo=$('#cc_c').value;save();go(S.setor);contaCfg('conta');toast('Conta salva')">Salvar</button></div>`
+  <div class="mact"><button class="btnp" onclick="DB.me.nome=$('#cc_n').value.trim()||DB.me.nome;DB.me.cargo=$('#cc_c').value;save();go(S.setor);contaCfg('conta');toast('Conta salva')">Salvar</button></div><div class="mact"><button class="btng danger" onclick="sairConta()">Sair da conta</button></div>`
  :tab==='apar'?`<b>Barra das IAs</b>${[['A','Preta na borda'],['B','Pílula clara'],['C','No topo']].map(([k,n])=>`<label class="rl"><input type="radio" name="b2" ${DB.barra===k?'checked':''} onchange="setBarra('${k}');contaCfg('apar')"> ${k} · ${n}</label>`).join('')}<p class="mnote">No celular a barra fica sempre no topo.</p>`
- :`<p class="mnote">Tudo o que você cria ou muda fica guardado só neste navegador. Nada é enviado para sistemas reais.</p><div class="mact"><button class="btng danger" onclick="localStorage.removeItem('hm-proto-v7');load();DB.chatId=null;closeModal();go('geral','chat');toast('Dados de exemplo restaurados')">Restaurar dados de exemplo</button></div><div class="mact"><button class="btng" onclick="toast('No sistema real, aqui você sai da conta')">Sair da conta</button></div>`;
+ :`<p class="mnote">Tudo o que você cria ou muda fica guardado só neste navegador. Nada é enviado para sistemas reais.</p><div class="mact"><button class="btng danger" onclick="localStorage.removeItem('hm-proto-v7');load();DB.chatId=null;closeModal();go('geral','chat');toast('Dados de exemplo restaurados')">Restaurar dados de exemplo</button></div><div class="mact"><button class="btng" onclick="sairConta()">Sair da conta</button></div>`;
  openModal(`<div class="mh"><b>Configurações da conta</b><button class="xb" onclick="closeModal()" aria-label="Fechar">${ic('x',16)}</button></div><div class="tabs">${tabs.map(([k,n])=>`<button class="${tab===k?'on':''}" onclick="contaCfg('${k}')">${n}</button>`).join('')}</div><div class="tabb">${body}</div>`)}
 function settings(){contaCfg('apar')}
 function userMenu(){contaCfg()}
@@ -1322,22 +1354,119 @@ function integ(){
  </div>`}
 
 /* ---------- render ---------- */
+/* ---------- acesso: login, cadastro e recuperação de senha (protótipo: contas ficam só neste navegador) ---------- */
+const AUTH_TELAS=['login','cadastro','esqueci'];
+const AK='hm-auth-v1';
+let AUTH;
+function authLoad(){try{AUTH=JSON.parse(localStorage.getItem(AK)||'null')}catch(e){AUTH=null}if(!AUTH||!Array.isArray(AUTH.contas))AUTH={contas:[]};
+ if(!AUTH.sessao){try{AUTH.sessao=sessionStorage.getItem(AK+'-s')||null}catch(e){}}}
+function authSave(){const {sessao,lembrar,...rest}=AUTH;try{localStorage.setItem(AK,JSON.stringify(lembrar?{...rest,sessao,lembrar}:rest));sessionStorage.setItem(AK+'-s',sessao||'')}catch(e){}}
+authLoad();
+const logado=()=>!!AUTH.sessao;
+const emailOk=e=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e);
+const siglaDe=n=>{const p=n.trim().split(/\s+/).filter(Boolean);return ((p[0]||'?')[0]+(p.length>1?p[p.length-1][0]:(p[0]||'')[1]||'')).toUpperCase()};
+async function hashSenha(email,senha){const t=email.toLowerCase()+'|'+senha;
+ try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+ catch(e){let h=2166136261;for(const c of t){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return 'f'+(h>>>0).toString(16)}}
+function forca(s){let n=0;if(s.length>=8)n++;if(/[A-Za-z]/.test(s)&&/\d/.test(s))n++;if(s.length>=12||/[^A-Za-z0-9]/.test(s))n++;return s?Math.max(1,n):0}
+function pwField(id,label,ac,extra){return `<label class="fl">${label}<span class="pw"><input id="${id}" type="password" autocomplete="${ac}" ${extra||''}><button type="button" onclick="verSenha('${id}',this)" aria-label="Mostrar senha">Mostrar</button></span></label>`}
+function verSenha(id,b){const i=$('#'+id);const on=i.type==='password';i.type=on?'text':'password';b.textContent=on?'Ocultar':'Mostrar';b.setAttribute('aria-label',on?'Ocultar senha':'Mostrar senha');i.focus()}
+function aerr(m){const e=$('#aerr');if(e){e.textContent=m||'';if(m)e.scrollIntoView({block:'nearest'})}}
+function marca(){return `<div class="abrand"><div class="logo">logo<br>Hummm!</div><h1>A memória das reuniões da <em>Hummm!</em></h1><p>A IA participa de todas as reuniões, separa os assuntos, gera a ata e manda as tarefas para os setores.</p>
+ <ul><li>${ic('live')}<span>Transcrição ao vivo em toda reunião, com aviso para quem entra.</span></li><li>${ic('route')}<span>Cada assunto vai para o setor responsável, com alguém confirmando antes.</span></li><li>${ic('lock')}<span>Setores trancados por cargo: cada pessoa vê só o que é do seu setor.</span></li></ul>
+ <small>Protótipo · dados fictícios</small></div>`}
+function authScreen(){const t=S.tela;let f;
+ if(t==='cadastro')f=`<form class="aform" onsubmit="event.preventDefault();fazerCadastro()" novalidate>
+  <h2 class="h2">Criar conta</h2><p class="lead">Use o seu e-mail da empresa. A diretoria confirma o seu cargo depois.</p>
+  <p class="aerr" id="aerr" role="alert"></p>
+  <label class="fl">Nome completo<input id="ca_n" autocomplete="name" maxlength="60" placeholder="Como aparece nas reuniões"></label>
+  <label class="fl">E-mail da empresa<input id="ca_e" type="email" autocomplete="email" inputmode="email" placeholder="nome@hummmpizzas.com.br"></label>
+  <label class="fl">Setor <span class="ahint">define o cargo inicial; a diretoria pode mudar</span><select id="ca_c">${CARGOS.map(c=>`<option>${c}</option>`).join('')}</select></label>
+  ${pwField('ca_s','Senha','new-password','oninput="const b=$(\'#ca_f\');b.className=\'pwbar s\'+forca(this.value)" placeholder="Mínimo de 8 caracteres"')}
+  <div class="pwbar" id="ca_f" aria-hidden="true"><i></i><i></i><i></i></div>
+  ${pwField('ca_s2','Confirmar senha','new-password')}
+  <label class="chk"><input id="ca_a" type="checkbox"><span><b>Estou ciente de que a IA transcreve as reuniões</b><small>A transcrição é usada para gerar a ata e as tarefas. Ela fica disponível só para quem tem acesso ao setor.</small></span></label>
+  <button class="btnp wide" type="submit">Criar conta</button>
+  <p class="afoot">Já tem conta? <button type="button" class="alnk" onclick="irAuth('login')">Entrar</button></p></form>`;
+ else if(t==='esqueci'){const r=S.rec||{};f=r.etapa==='codigo'?`<form class="aform" onsubmit="event.preventDefault();redefinirSenha()" novalidate>
+  <h2 class="h2">Criar nova senha</h2><p class="lead">Digite o código enviado para <b>${esc(r.email)}</b> e escolha uma nova senha.</p>
+  <div class="aok">Protótipo: nenhum e-mail é enviado. Use o código <b>${r.codigo}</b>.</div>
+  <p class="aerr" id="aerr" role="alert"></p>
+  <label class="fl">Código de 6 dígitos<input id="re_c" class="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6"></label>
+  ${pwField('re_s','Nova senha','new-password','placeholder="Mínimo de 8 caracteres"')}
+  ${pwField('re_s2','Confirmar nova senha','new-password')}
+  <button class="btnp wide" type="submit">Salvar nova senha</button>
+  <p class="afoot"><button type="button" class="alnk" onclick="S.rec=null;render()">Usar outro e-mail</button> · <button type="button" class="alnk" onclick="irAuth('login')">Voltar para o login</button></p></form>`
+  :`<form class="aform" onsubmit="event.preventDefault();pedirCodigo()" novalidate>
+  <h2 class="h2">Esqueci minha senha</h2><p class="lead">Informe o e-mail da sua conta. Vamos mandar um código para você criar uma nova senha.</p>
+  <p class="aerr" id="aerr" role="alert"></p>
+  <label class="fl">E-mail<input id="re_e" type="email" autocomplete="email" inputmode="email" value="${esc(S.lastEmail||'')}" placeholder="nome@hummmpizzas.com.br"></label>
+  <button class="btnp wide" type="submit">Enviar código</button>
+  <p class="afoot"><button type="button" class="alnk" onclick="irAuth('login')">Voltar para o login</button></p></form>`}
+ else f=`<form class="aform" onsubmit="event.preventDefault();fazerLogin()" novalidate>
+  <h2 class="h2">Entrar</h2><p class="lead">Acesse as reuniões, a memória e as tarefas do seu setor.</p>
+  ${S.authMsg?`<div class="aok">${esc(S.authMsg)}</div>`:''}
+  <p class="aerr" id="aerr" role="alert"></p>
+  <label class="fl">E-mail<input id="lg_e" type="email" autocomplete="username" inputmode="email" value="${esc(S.lastEmail||'')}" placeholder="nome@hummmpizzas.com.br"></label>
+  ${pwField('lg_s','Senha','current-password')}
+  <div class="arow"><label><input id="lg_l" type="checkbox" checked> Manter conectado</label><button type="button" class="alnk" onclick="S.lastEmail=$('#lg_e').value.trim();irAuth('esqueci')">Esqueci minha senha</button></div>
+  <button class="btnp wide" type="submit">Entrar</button>
+  <div class="adiv">ou</div>
+  <button type="button" class="btng" style="justify-content:center" onclick="entrarExemplo()">Entrar com a conta de exemplo (Diretoria)</button>
+  <p class="afoot">Não tem conta? <button type="button" class="alnk" onclick="irAuth('cadastro')">Criar conta</button></p>
+  <p class="mnote" style="text-align:center;margin:4px 0 0">Recebeu um link de convite? Abra o link: convidado não precisa de conta.</p></form>`;
+ return `<div class="apage">${marca()}<div class="aside2">${f}</div></div>`}
+function irAuth(t){S.tela=t;S.authMsg=t==='login'?S.authMsg:null;if(t!=='esqueci')S.rec=null;render();const sc=$('.scroll');if(sc)sc.scrollTop=0;setTimeout(()=>{const i=document.querySelector('.aform input:not([type=checkbox])');i&&!i.value&&i.focus()},20)}
+function abrirSessao(conta,lembrar){AUTH.sessao=conta.email;AUTH.lembrar=!!lembrar;authSave();
+ DB.me={nome:conta.nome,sig:siglaDe(conta.nome),cargo:conta.cargo,email:conta.email};save();
+ S.authMsg=null;S.rec=null;S.tela='chat';go('geral','chat');toast('Olá, '+conta.nome.split(' ')[0]+'!')}
+async function fazerLogin(){const e=$('#lg_e').value.trim().toLowerCase(),s=$('#lg_s').value;S.lastEmail=e;
+ if(!emailOk(e)){aerr('Digite um e-mail válido.');$('#lg_e').focus();return}
+ if(!s){aerr('Digite a sua senha.');$('#lg_s').focus();return}
+ const c=AUTH.contas.find(x=>x.email===e);
+ if(!c||c.h!==await hashSenha(e,s)){aerr('E-mail ou senha incorretos.');$('#lg_s').value='';$('#lg_s').focus();return}
+ abrirSessao(c,$('#lg_l').checked)}
+function entrarExemplo(){const m=seed().me;abrirSessao({nome:m.nome,cargo:m.cargo,email:m.email},true)}
+async function fazerCadastro(){const n=$('#ca_n').value.trim(),e=$('#ca_e').value.trim().toLowerCase(),c=$('#ca_c').value,s=$('#ca_s').value,s2=$('#ca_s2').value;
+ if(n.length<3){aerr('Digite o seu nome completo.');$('#ca_n').focus();return}
+ if(!emailOk(e)){aerr('Digite um e-mail válido.');$('#ca_e').focus();return}
+ if(AUTH.contas.some(x=>x.email===e)){aerr('Já existe uma conta com este e-mail. Entre ou recupere a senha.');$('#ca_e').focus();return}
+ if(s.length<8){aerr('A senha precisa ter pelo menos 8 caracteres.');$('#ca_s').focus();return}
+ if(s!==s2){aerr('As senhas não são iguais.');$('#ca_s2').focus();return}
+ if(!$('#ca_a').checked){aerr('Para usar o sistema, confirme que está ciente da transcrição das reuniões.');return}
+ const conta={nome:n,email:e,cargo:c,h:await hashSenha(e,s),criada:new Date().toISOString()};
+ AUTH.contas.push(conta);authSave();abrirSessao(conta,true)}
+function pedirCodigo(){const e=$('#re_e').value.trim().toLowerCase();S.lastEmail=e;
+ if(!emailOk(e)){aerr('Digite um e-mail válido.');$('#re_e').focus();return}
+ /* no sistema real a resposta é a mesma exista ou não a conta, para não revelar quem tem cadastro */
+ S.rec={etapa:'codigo',email:e,codigo:String(Math.floor(100000+Math.random()*900000))};render();setTimeout(()=>{const i=$('#re_c');i&&i.focus()},20)}
+async function redefinirSenha(){const r=S.rec,c=$('#re_c').value.trim(),s=$('#re_s').value,s2=$('#re_s2').value;
+ if(c!==r.codigo){aerr('Código incorreto.');$('#re_c').focus();return}
+ if(s.length<8){aerr('A senha precisa ter pelo menos 8 caracteres.');$('#re_s').focus();return}
+ if(s!==s2){aerr('As senhas não são iguais.');$('#re_s2').focus();return}
+ const conta=AUTH.contas.find(x=>x.email===r.email);
+ if(conta){conta.h=await hashSenha(r.email,s);authSave()}
+ S.lastEmail=r.email;S.rec=null;S.authMsg=conta?'Senha alterada. Entre com a nova senha.':'Se este e-mail tiver conta, a senha foi alterada. Entre com a nova senha.';irAuth('login')}
+function sairConta(){AUTH.sessao=null;AUTH.lembrar=false;authSave();S.guest=null;S.authMsg='Você saiu da conta.';closeModal();irAuth('login')}
+
 function render(){
- const guestMode=S.tela==='convite'||S.tela==='tchau'||!!S.guest;
- document.body.classList.toggle('guest',guestMode);document.body.classList.toggle('drawer',!!S.drawer);
+ const authMode=AUTH_TELAS.includes(S.tela);
+ const guestMode=authMode||S.tela==='convite'||S.tela==='tchau'||!!S.guest;
+ document.body.classList.toggle('guest',guestMode);document.body.classList.toggle('auth',authMode);document.body.classList.toggle('drawer',!!S.drawer);
  if(!guestMode){srvBar();sideBar()}
  topbar();
  const Lv=S.tela==='live';const main=document.querySelector('.main');main.classList.toggle('dark',Lv&&!L.fim);document.body.classList.toggle('live-on',Lv&&!L.fim);$('#top').style.display=(Lv&&!L.fim)||guestMode?'none':'';
  const sc=$('.scroll');sc.classList.toggle('full',(Lv&&!L.fim)||guestMode);sc.classList.toggle('wide',['kanban','gestao','memoria','enc','integ'].includes(S.tela)||(Lv&&L.fim));
- const f={chat,live,kanban,gestao,memoria,integ,enc:encScreen,bloq,convite:conviteScreen,tchau,assunto:()=>assunto(S.as)}[S.tela]||chat;
+ const f={chat,live,kanban,gestao,memoria,integ,enc:encScreen,bloq,convite:conviteScreen,tchau,login:authScreen,cadastro:authScreen,esqueci:authScreen,assunto:()=>assunto(S.as)}[S.tela]||chat;
  $('#view').innerHTML=f();
- $('#bottom').innerHTML=S.tela==='chat'&&curChat()&&curChat().msgs.length?composer('Pergunte sobre as reuniões e os assuntos de '+SET(S.setor).n+'…'):'';
+ $('#bottom').innerHTML=!authMode&&S.tela==='chat'&&curChat()&&curChat().msgs.length?composer('Pergunte sobre as reuniões e os assuntos de '+SET(S.setor).n+'…'):'';
  if(guestMode)$('#dock').innerHTML='';else dock();
  setTimeout(()=>{fitRoom();attachCam()},0);renderModal();
 }
 (()=>{const h=new URLSearchParams(location.hash.slice(1));S.setor=h.get('setor')||'geral';if(!SET(S.setor))S.setor='geral';L.setor=S.setor;L.foco=focoDe(S.setor);if(h.get('kb'))S.kb=h.get('kb');
  if(h.get('convite')){S.convite={cod:h.get('convite'),t:'Reunião Geral',setor:'geral'};S.tela='convite'}
- else{if(S.tela==='assuntos'||S.tela==='tarefas')S.tela='kanban';if(!canSee(S.setor))S.tela='bloq';const c=DB.chats.find(x=>x.id===DB.chatId);if(!c||c.setor!==S.setor){const f=DB.chats.find(x=>x.setor===S.setor);DB.chatId=f?f.id:'new'}}})();
+ else if(!logado()){if(!AUTH_TELAS.includes(S.tela))S.tela='login'}
+ else{if(AUTH_TELAS.includes(S.tela))S.tela='chat';if(S.tela==='assuntos'||S.tela==='tarefas')S.tela='kanban';if(!canSee(S.setor))S.tela='bloq';const c=DB.chats.find(x=>x.id===DB.chatId);if(!c||c.setor!==S.setor){const f=DB.chats.find(x=>x.setor===S.setor);DB.chatId=f?f.id:'new'}}})();
 render();
 </script>
 </body>

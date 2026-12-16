@@ -24,6 +24,7 @@ O que você muda fica guardado só no seu navegador. Para voltar ao começo, use
 
 ## Estrutura do protótipo (v0.7)
 
+- **Login, cadastro e recuperação de senha.** O site abre na tela de login. Dá para criar conta (nome, e-mail, setor, senha e ciência da transcrição), recuperar a senha por código e entrar com a conta de exemplo (Diretoria). No protótipo as contas ficam só no navegador; o login real precisa de servidor antes de ir para produção.
 - **Setores no menu da esquerda**, no estilo do Discord. O setor **Geral** é a Reunião Geral.
 - **Em cada setor:**
   - sala de reunião com o número de pessoas dentro;
