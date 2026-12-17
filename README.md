@@ -12,6 +12,7 @@ A IA participa de todas as reuniões, transcreve o que é falado, separa os assu
 |---|---|
 | `prototipo/index.html` | Protótipo navegável (v0.7). Abra direto no navegador, sem instalar nada. |
 | `prototipo/teste-transcricao.html` | Teste real da sala: câmera, microfone e transcrição ao vivo, com rascunho de ata. |
+| `prototipo/aura.js` | AURA, a IA que responde por voz quando alguém fala o nome dela na reunião. Usada pela sala e pelo teste de transcrição. |
 | `deploy/` | Instalação na VPS com atualização automática pelo GitHub. |
 | `docs/` | Pacote de definição do produto (v0.4, em PDF e em texto) e capturas das telas. |
 | `tests/` | Testes automáticos do protótipo e da página de transcrição. |
@@ -37,6 +38,7 @@ O que você muda fica guardado só no seu navegador. Para voltar ao começo, use
 - **Setor trancado:** só os cargos escolhidos nas configurações do setor podem entrar.
 - **Reunião Geral:** a IA lê a transcrição e encaminha cada assunto para o setor responsável. Alguém confirma antes de o assunto ir para o setor.
 - **Link de convite:** a pessoa entra sem conta, só informando o nome. Convidados não veem a memória nem as tarefas da empresa.
+- **AURA responde por voz.** Quando alguém fala “AURA” na reunião (por exemplo: “AURA, qual o prazo definido para entender o motivo do atraso do iFood?”), ela responde em voz alta, a resposta entra na transcrição e as tarefas usadas aparecem como referência. Na sala, toque em **Ativar microfone** no quadro da AURA (Chrome ou Edge) ou em **Exemplo**. Convidados não recebem dados das tarefas. No protótipo as respostas vêm de regras simples sobre as tarefas; no produto quem responde é o Claude.
 - **A IA não pode ser pausada.** Todos são avisados ao entrar de que a reunião é transcrita.
 - **Configurações:** há as configurações da conta e as configurações de cada setor.
 

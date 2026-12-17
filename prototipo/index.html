@@ -1507,5 +1507,6 @@ function render(){
  else{if(AUTH_TELAS.includes(S.tela))S.tela='chat';if(S.tela==='assuntos'||S.tela==='tarefas')S.tela='kanban';if(!canSee(S.setor))S.tela='bloq';const c=DB.chats.find(x=>x.id===DB.chatId);if(!c||c.setor!==S.setor){const f=DB.chats.find(x=>x.setor===S.setor);DB.chatId=f?f.id:'new'}}})();
 render();
 </script>
+<script src="aura.js"></script>
 </body>
 </html>
