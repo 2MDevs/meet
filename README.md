@@ -35,6 +35,7 @@ O que você muda fica guardado só no seu navegador. Para voltar ao começo, use
   - memória do setor;
   - lista de assuntos que abre e fecha.
 - **Setor trancado:** só os cargos escolhidos nas configurações do setor podem entrar.
+- **Chamados entre setores:** no Kanban tem a aba **Chamados**. Qualquer setor abre um chamado para outro (botão *Solicitar chamado*). O Geral vê todos; o setor marcado vê no Kanban dele e precisa **aceitar**. Se tiver dúvida, abre uma conversa e o chamado fica **parado** até a dúvida ser resolvida. Depois o setor finaliza.
 - **Reunião Geral:** a IA lê a transcrição e encaminha cada assunto para o setor responsável. Alguém confirma antes de o assunto ir para o setor.
 - **Link de convite:** a pessoa entra sem conta, só informando o nome. Convidados não veem a memória nem as tarefas da empresa.
 - **A IA não pode ser pausada.** Todos são avisados ao entrar de que a reunião é transcrita.
