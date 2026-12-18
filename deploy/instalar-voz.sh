@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Instala as vozes grátis da AURA na VPS (roda sozinho pelo atualizar.sh, uma vez; pode rodar à mão também):
-#  - edge-tts: vozes neurais do Microsoft Edge (pt-BR-FranciscaNeural), grátis e sem chave, precisa de internet;
+#  - edge-tts: vozes neurais do Microsoft Edge (pt-BR-ThalitaNeural), grátis e sem chave, precisa de internet;
 #  - Piper: voz que roda na própria VPS (pt_BR-faber-medium), grátis e sem internet. Fica de reserva.
 # Uso: sudo bash /opt/meet/deploy/instalar-voz.sh
 set -euo pipefail

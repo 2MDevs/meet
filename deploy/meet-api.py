@@ -11,7 +11,7 @@ Escuta só em 127.0.0.1; o nginx repassa /api/ para cá.
 
 Voz da AURA, na ordem (a primeira que funcionar):
  1. Gemini, só se houver GEMINI_API_KEY em /etc/meet/aura.env (pago);
- 2. edge-tts: vozes neurais do Microsoft Edge, grátis e sem chave (pt-BR-FranciscaNeural);
+ 2. edge-tts: vozes neurais do Microsoft Edge, grátis e sem chave (pt-BR-ThalitaNeural);
  3. Piper: voz que roda na própria VPS, grátis e sem internet (pt_BR-faber-medium).
 O edge-tts e o Piper são instalados sozinhos pelo deploy/instalar-voz.sh (o atualizar.sh chama).
 Se nenhuma funcionar, cada navegador usa a voz do próprio sistema, e todos da sala continuam ouvindo.
@@ -43,8 +43,8 @@ def config():
     c = {"GEMINI_API_KEY": os.environ.get("GEMINI_API_KEY", ""),
          "GEMINI_TTS_MODEL": os.environ.get("GEMINI_TTS_MODEL", "gemini-3.8-flash-tts"),
          "GEMINI_TTS_VOZ": os.environ.get("GEMINI_TTS_VOZ", "Kore"),
-         "EDGE_VOZ": os.environ.get("EDGE_VOZ", "pt-BR-FranciscaNeural"),
-         "EDGE_TOM": os.environ.get("EDGE_TOM", "+8Hz"), "EDGE_RITMO": os.environ.get("EDGE_RITMO", "+0%"),
+         "EDGE_VOZ": os.environ.get("EDGE_VOZ", "pt-BR-ThalitaNeural"),
+         "EDGE_TOM": os.environ.get("EDGE_TOM", "+0Hz"), "EDGE_RITMO": os.environ.get("EDGE_RITMO", "-2%"),
          "PIPER_VOZ": os.environ.get("PIPER_VOZ", "pt_BR-faber-medium")}
     try:
         for linha in open(ENV_FILE, encoding="utf-8"):
@@ -62,7 +62,7 @@ def voz_gemini(texto, c):
     """Devolve os bytes do WAV com a voz do Gemini, ou None se não houver chave ou der erro."""
     if not c["GEMINI_API_KEY"]: return None, "sem chave"
     corpo = {"contents": [{"role": "user", "parts": [{"text": texto,
-               "speech_metadata": {"style": "assistente simpática e meiga, voz doce, sorridente e acolhedora, português do Brasil"}}]}],
+               "speech_metadata": {"style": "mulher jovem, colega de reunião simpática e profissional, voz natural e calorosa, sorrindo ao falar, português do Brasil, sem soar robótica"}}]}],
              "generationConfig": {"responseModalities": ["AUDIO"], "speechConfig": {"voiceConfig": {"voice": c["GEMINI_TTS_VOZ"]}}}}
     req = urllib.request.Request(
         f"{os.environ.get('GEMINI_BASE', 'https://generativelanguage.googleapis.com')}/v1beta/models/{c['GEMINI_TTS_MODEL']}:generateContent",
