@@ -24,6 +24,8 @@ systemctl daemon-reload
 "$APP_DIR/deploy/atualizar.sh" manual >/dev/null
 systemctl enable --now meet-update.timer meet-api.service
 
+bash "$APP_DIR/deploy/instalar-voz.sh" || echo "As vozes da AURA não instalaram agora; o atualizar.sh tenta de novo."
+
 echo "==> 4/6 Site no nginx ($DOMINIO)"
 CONF=/etc/nginx/sites-available/meet
 sed "s/DOMINIO/$DOMINIO/g" "$APP_DIR/deploy/nginx-meet.conf" > "$CONF"
