@@ -767,6 +767,113 @@ body.live-on .upanel{background:#050506;border-color:#1F1F23}body.live-on .ub b{
 .itab{width:100%;border-collapse:collapse;font-size:13px}.itab th{text-align:left;color:var(--ink3);font-weight:500;padding:6px 8px;border-bottom:1px solid var(--line)}.itab td{padding:7px 8px;border-bottom:1px solid #F4F4F5;vertical-align:top}
 .ivoff{background:#F7F7F8;border-radius:12px;padding:12px 14px;font-size:14px;color:var(--ink2);line-height:1.5}
 @media (max-width:760px){.ivrow{grid-template-columns:1fr}.ich{flex-wrap:wrap}.ich .btnp{width:100%}.itab th:nth-child(2),.itab td:nth-child(2){display:none}}
+/* ===== v0.8 · sala ao vivo corporativa ===== */
+.meet{flex:1;min-height:0;display:flex;flex-direction:column;background:#0E0F12;color:#E4E4E7;position:relative}
+.mthd{display:flex;align-items:center;gap:12px;padding:12px 84px 10px 20px;border-bottom:1px solid #1E2026}
+.meet.barC .mthd{padding-right:230px}
+.mthd .aitop-live{right:84px;top:10px}
+.meet.barC .mthd .aitop-live{right:20px}
+.mtl{display:flex;flex-direction:column;line-height:1.25}.mtl b{font-size:15px;font-weight:600;color:#F4F4F5}.mtl small{font-size:12px;color:#8B8D98}
+.mthd .rec{color:#FCA5A5;font-size:12px;display:inline-flex;align-items:center;gap:6px;background:#2A1616;border-radius:6px;padding:3px 8px}
+.mthd .rec i{width:7px;height:7px;border-radius:50%;background:#EF4444;display:inline-block}
+.pcount{display:inline-flex;align-items:center;gap:6px;border:1px solid #2A2D35;background:#16181D;color:#E4E4E7;border-radius:8px;padding:6px 10px;font:inherit;font-size:13px;cursor:pointer}
+.pcount:hover{background:#1E2027}
+.mbody{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:12px;padding:12px 84px 8px 16px}
+.meet.nopanel .mbody{grid-template-columns:minmax(0,1fr)}
+.mmain{min-height:0;display:flex;flex-direction:column;gap:10px}
+.stage{flex:1;min-height:0;position:relative;background:#08090B;border:1px solid #1E2026;border-radius:10px;display:grid;place-items:center;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);padding:14px;overflow:hidden;container-type:size}
+.stage-in{width:min(100cqw,100cqh*16/9);aspect-ratio:16/9;display:flex}
+.stage-lbl{position:absolute;left:12px;bottom:10px;display:inline-flex;gap:6px;align-items:center;background:rgba(0,0,0,.65);color:#E4E4E7;font-size:12px;border-radius:6px;padding:4px 8px}
+.shs{flex:1;min-width:0;overflow:hidden;background:#fff;color:#141416;border-radius:6px;padding:4% 5%;display:flex;flex-direction:column;min-height:0;container-type:size}
+.shs-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.shs-h b{font-size:clamp(12px,6cqh,30px);font-weight:600}.shs-h small{font-size:clamp(9px,3.4cqh,15px);color:#8A8A94;white-space:nowrap}
+.shs-b{flex:1;min-height:0;display:flex;gap:6%;padding-top:4%}
+.shs-bars{flex:1;min-width:0;display:flex;gap:6%;border-bottom:1px solid #E4E4E7}
+.shs-bars>div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;height:100%}
+.shs-bars i{display:block;width:100%;max-height:80%;background:#141416;border-radius:3px 3px 0 0}.shs-bars>div:nth-child(4) i{background:#D4D4D8}
+.shs-bars small{font-size:clamp(9px,3.6cqh,16px);color:#6B6B74;white-space:nowrap}
+.shs-k{width:26%;flex:none;display:flex;flex-direction:column;justify-content:center;font-size:clamp(9px,3.6cqh,16px);color:#6B6B74}.shs-k b{font-size:clamp(16px,13cqh,64px);color:#141416;line-height:1.05;font-weight:600;letter-spacing:-.02em}.shs-k b+small+b{margin-top:6%}
+.tstrip{flex:none;display:flex;gap:8px;overflow-x:auto;padding-bottom:2px}
+.tile{aspect-ratio:auto;font-size:inherit;position:relative;flex:none;width:150px;height:96px;border-radius:8px;background:#1A1C22;border:1px solid #23262E;overflow:hidden;cursor:pointer;text-align:left}
+.tile:focus-visible{outline:2px solid #60A5FA;outline-offset:1px}
+.tile .tbg{position:absolute;inset:0;display:grid;place-items:center}
+.tile .tav{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:600;font-size:15px}
+.tile .tbg.cam .tav{width:52px;height:52px;opacity:.9}
+.tile .tcoff{position:absolute;top:7px;right:8px;font-style:normal;font-size:10px;color:#71717A}
+.tile video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none;transform:scaleX(-1)}
+.tile .tbg.real video{display:block}.tile .tbg.real .tav{display:none}
+.tile .tname{position:absolute;left:6px;bottom:6px;max-width:calc(100% - 12px);display:inline-flex;align-items:center;gap:5px;background:rgba(0,0,0,.6);color:#F4F4F5;font-size:11.5px;border-radius:5px;padding:2px 7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile .tmute{display:inline-grid;color:#FCA5A5;font-style:normal}
+.tile .tflag{position:absolute;top:6px;left:6px;display:inline-flex;align-items:center;gap:4px;background:rgba(0,0,0,.6);color:#FDE68A;font-size:10.5px;border-radius:5px;padding:2px 6px}
+.tile.talk{border-color:#22C55E;box-shadow:inset 0 0 0 1px #22C55E}
+.tspk{display:inline-flex;gap:1.5px;align-items:flex-end;height:10px;font-style:normal}.tspk b{width:2px;background:#22C55E;border-radius:1px;animation:eq 1s infinite ease-in-out}.tspk b:nth-child(1){height:5px}.tspk b:nth-child(2){height:10px;animation-delay:.2s}.tspk b:nth-child(3){height:7px;animation-delay:.4s}
+@keyframes eq{50%{transform:scaleY(.4)}}
+.tile.ai{border-width:1px;cursor:default;background:#15110F;border-color:#3A2418}
+.airing{position:relative;width:48px;height:48px;display:grid;place-items:center}.airing svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}.airing .spin{animation:spin 2.4s linear infinite;transform-origin:24px 24px}.airing span{color:var(--cl);font-weight:700;font-size:14px}
+.airing.sm{width:34px;height:34px;flex:none}.airing.sm span{font-size:11px}
+.tile.more .tbg{display:flex;flex-direction:column;gap:2px}.tile.more b{font-size:20px;font-weight:600}.tile.more small{font-size:11px;color:#8B8D98}
+.gallery{flex:1;min-height:0;display:grid;grid-auto-flow:dense;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));gap:8px}
+.gallery .tile{width:auto;height:auto;min-height:0}.gallery .tile.scr{grid-column:span 2;grid-row:span 2;order:-1}
+.gallery .tile .tav{width:64px;height:64px;font-size:20px}
+.gallery .tile.scr .tbg{padding:8px;display:grid;place-items:center;container-type:size;background:#08090B}.gallery .tile.scr .stage-in{width:min(100cqw,100cqh*16/9)}
+.aipan{min-height:0;background:#14161B;border:1px solid #23262E;border-radius:10px;display:flex;flex-direction:column;overflow:hidden}
+.aiph{display:flex;align-items:center;gap:10px;padding:12px 12px 10px}.aiph div{flex:1;display:flex;flex-direction:column}.aiph b{font-size:14px;color:#F4F4F5}.aiph small{font-size:11.5px;color:#8B8D98}
+.xb.dk{background:transparent;color:#8B8D98;border:0}.xb.dk:hover{background:#1E2027;color:#fff}
+.aitabs{display:flex;gap:2px;padding:0 10px;border-bottom:1px solid #23262E}
+.aitabs button{border:0;background:transparent;color:#8B8D98;font:inherit;font-size:13px;padding:8px 10px;border-bottom:2px solid transparent;cursor:pointer}
+.aitabs button[aria-selected=true]{color:#F4F4F5;border-color:var(--cl)}
+.aibody{flex:1;min-height:0;overflow:auto;padding:4px 12px 12px;display:flex;flex-direction:column}
+.aisec{padding:12px 0;border-bottom:1px solid #1F2128;display:flex;flex-direction:column;gap:6px}.aisec:last-child{border-bottom:0}
+.aisec h4{margin:0;font-size:11px;font-weight:600;color:#8B8D98;text-transform:uppercase;letter-spacing:.06em}
+.aisec p{margin:0;font-size:14px;color:#F4F4F5;line-height:1.4}
+.aisec .mut{color:#8B8D98;font-size:12px}
+.aipan .lnk{color:#93C5FD;font-size:12px}
+.aidec{background:#1A1612;border:1px solid #3A2A1E;border-radius:8px;padding:10px 12px;margin-top:10px}
+.aibtns{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+.bt{border:1px solid #2E3139;background:#1A1C22;color:#E4E4E7;border-radius:6px;padding:6px 10px;font:inherit;font-size:12.5px;cursor:pointer}.bt:hover{background:#22252D}
+.bt.pri{background:#F4F4F5;color:#0E0F12;border-color:#F4F4F5;font-weight:500}.bt.gh{background:transparent;border-color:transparent;color:#8B8D98}.bt.wide{width:100%;margin-top:10px;padding:8px}
+.aist{font-size:12px;color:#A1A1AA}.aist.ok{color:#86EFAC}
+.aititle{border:0;background:transparent;color:#F4F4F5;font:inherit;font-size:14px;font-weight:600;padding:0;text-align:left;cursor:pointer;display:inline-flex;gap:6px;align-items:center}
+.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+.kpi{background:#1A1C22;border:1px solid #23262E;border-radius:6px;padding:6px 6px;display:flex;flex-direction:column;min-width:0}.kpi b{font-size:15px;font-weight:600;color:#F4F4F5}.kpi small{font-size:10px;color:#8B8D98;line-height:1.2}
+.kpi.bad b{color:#F87171}
+.aitask{display:flex;flex-direction:column;background:#1A1C22;border:1px dashed #3A2A1E;border-radius:6px;padding:8px 10px}.aitask b{font-size:13px;font-weight:500;color:#F4F4F5}.aitask small{font-size:11.5px;color:#8B8D98}
+.agrow{display:flex;align-items:center;gap:8px;justify-content:space-between}.agrow b{font-size:13px;font-weight:500;color:#F4F4F5}
+.aiag .ab{height:4px;background:#23262E;border-radius:9px;overflow:hidden}.aiag .ab i{display:block;height:100%;background:var(--cl)}
+.trl{list-style:none;margin:0;padding:8px 0 0;display:flex;flex-direction:column;gap:12px}
+.trl li{display:flex;flex-direction:column;gap:2px}.trm{display:flex;gap:8px;align-items:center}.trm b{font-size:12.5px;color:#F4F4F5;font-weight:600}
+.trl p{margin:0;font-size:13.5px;color:#C8CAD1;line-height:1.45}.trl li.now p{color:#F4F4F5}
+.tg{font-size:10px;border-radius:4px;padding:1px 6px;font-weight:600}.tg.dec{background:#2A2112;color:#FCD34D}.tg.tf{background:#132A1E;color:#86EFAC}
+.typing{display:inline-flex;gap:3px;vertical-align:middle;margin-left:4px}.typing i{width:4px;height:4px;border-radius:50%;background:#8B8D98;animation:blink 1.2s infinite}.typing i:nth-child(2){animation-delay:.2s}.typing i:nth-child(3){animation-delay:.4s}
+.aipan .dl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.aipan .gnote{display:block!important;position:static!important;transform:none!important;width:auto!important;margin:0 12px 6px;font-size:12.5px;color:#A1A1AA;background:#1A1C22;border:1px solid #23262E;border-radius:8px;padding:8px 10px;text-align:left}
+.meet + .ctrl{background:#0E0F12;border-top:1px solid #1E2026;padding:10px 84px 12px 16px;justify-content:center}
+.meet + .ctrl .viewtog{position:absolute;left:16px;top:50%;bottom:auto;transform:translateY(-50%);border-radius:8px}
+.meet + .ctrl .viewtog button{border-radius:6px}
+.meet + .ctrl .camtest{position:absolute;right:84px;left:auto;top:50%;transform:translateY(-50%);border-radius:8px}
+.meet + .ctrl .cc{width:44px;height:44px;border-radius:10px;background:#1E2027}
+.meet + .ctrl .cc.off{background:#3A1D1D;color:#FCA5A5}
+.meet + .ctrl .cc.act{background:#2B2F38;color:#fff;box-shadow:inset 0 0 0 1px #3F4450}
+.meet + .ctrl .cc.end{width:60px;background:#DC2626}
+.aitog .ia-t{font-weight:700;font-size:12px;color:var(--cl)}
+.mthd .livemenu{position:static}
+@media (max-width:1100px){.mbody{grid-template-columns:minmax(0,1fr) 300px}.meet + .ctrl .camtest{display:none}}
+@media (max-width:760px){
+ .meet{overflow:auto}
+ .mthd{padding:8px 12px;flex-wrap:wrap;gap:8px}.meet.barC .mthd{padding-right:12px}
+ .mthd .aitop-live{position:static;order:5;width:100%}
+ .mthd .rec{order:4}
+ .mbody{display:flex;flex-direction:column;padding:10px 12px;gap:10px;flex:none}
+ .mmain{flex:none}
+ .stage{flex:none;padding:8px;container-type:inline-size}.stage-in{width:100%;aspect-ratio:16/10}
+ .stage-lbl{position:static;margin-top:6px;justify-self:start}.stage{place-items:stretch}.tflag .ftx{display:none}
+ .tile{width:118px;height:84px}.tile .tav{width:34px;height:34px;font-size:12px}.tile .tbg.cam .tav{width:38px;height:38px}.tile .tcoff{display:none}.tile .tname{font-size:10.5px}
+ .gallery{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:none;grid-auto-rows:104px;flex:none}.gallery .tile{min-height:0}.gallery .tile .tav{width:44px;height:44px;font-size:14px}
+ .aipan{flex:none;overflow:visible}.aibody{overflow:visible}
+ .kpis{grid-template-columns:repeat(3,1fr)}
+ .meet + .ctrl{padding:8px 6px 10px;flex-wrap:wrap}
+ .meet + .ctrl .viewtog{position:static;transform:none;width:auto;order:-1;margin:0 auto 4px}
+ .meet + .ctrl .cc{width:42px;height:42px}
+}
 </style>
 </head>
 <body>
@@ -833,7 +940,7 @@ const asOf=id=>DB.assuntos.find(a=>a.id===id);
 const tasksOf=id=>DB.tarefas.filter(x=>x.as===id);
 
 /* ---------- estado da interface ---------- */
-const S={tela:'chat',vista:'mesa',as:null,pop:null,cfg:false,modal:null,menu:null,busy:null,eng:'auto',mic:false,thinking:false,node:'a0012',memq:''};
+const S={tela:'chat',vista:'palco',as:null,pop:null,cfg:false,modal:null,menu:null,busy:null,eng:'auto',mic:false,thinking:false,node:'a0012',memq:''};
 (()=>{const h=new URLSearchParams(location.hash.slice(1));['tela','vista','as','pop','node'].forEach(k=>{if(h.get(k))S[k]=h.get(k)});if(h.get('barra'))DB.barra=h.get('barra');if(h.get('cfg')==='1')S.cfg=true;if(h.get('esgotado')==='1')DB.eng.cl=100;if(h.get('nova')==='1')DB.chatId='new'})();
 if(!DB.chatId)DB.chatId='c2';
 const L={mic:true,cam:true,hand:false,pausa:false,talk:'cm',dec:'pendente',decTxt:'Sazonal para toda a rede a partir do verão',agenda:2,fim:false,
@@ -920,96 +1027,67 @@ function answer(q){
 }
 function cobrar(){const l=TV().filter(isLate);openModal(`<div class="mh"><b>Cobrar tarefas atrasadas</b><button class="xb" onclick="closeModal()" aria-label="Fechar">${ic('x',16)}</button></div><p class="mnote">A IA escreveu uma mensagem para cada responsável. Edite se quiser. Nada é enviado sem a sua aprovação.</p>${l.map(x=>`<div class="cob"><div class="row2">${av(x.own,22)}<b>${x.own?PESSOAS[x.own]:'Sem responsável'}</b><small>${esc(x.t)}</small></div><textarea rows="2">Oi! A tarefa “${esc(x.t)}” venceu em ${fmtD(x.pz)}. Consegue atualizar até sexta?</textarea></div>`).join('')}<div class="mact"><button class="btng" onclick="closeModal()">Cancelar</button><button class="btnp" onclick="closeModal();toast('${l.length} cobranças enviadas (simulado)')">Aprovar e enviar</button></div>`)}
 
-/* ---------- SALA AO VIVO ---------- */
-const CAMBG=['linear-gradient(160deg,#6B7280,#374151)','linear-gradient(160deg,#A16207,#57534E)','linear-gradient(160deg,#64748B,#1E293B)','linear-gradient(160deg,#9CA3AF,#4B5563)'];
-function seatHtml(s,k,x,y){const talk=L.talk===s.id;return `<div class="seat ${talk?'talk':''}" style="left:${x}px;top:${y}px" onclick="seatMenu('${s.id}')" title="${esc(s.n)}">
- <svg class="body" viewBox="0 0 140 120" aria-hidden="true"><rect x="22" y="14" width="96" height="100" rx="26" fill="#1F1F23" stroke="#2E2E33"/><path d="M22 120c4-34 22-50 48-50s44 16 48 50z" fill="${s.shirt}"/></svg>
- <div class="face ${s.cam?'cam':''}" style="${s.cam?`background:${CAMBG[k%4]}`:''}"><span>${s.i}</span>${s.cam?'':'<em>câmera desligada</em>'}</div>
- <div class="badges">${s.mute?`<i title="Microfone desligado">${ic('micoff',13)}</i>`:''}${s.hand?'<i title="Mão levantada">✋</i>':''}${s.share?`<i title="Compartilhando a tela">${ic('screen',13)}</i>`:''}</div>
- <div class="plate"><b>${esc(s.n)}</b><small>${talk?`<i class="talk-dot"></i>falando${s.share?' · apresentando':''}`:s.hand?'✋ mão levantada':(s.recent||'')+(s.mute?' · mudo':'')||'&nbsp;'}</small></div></div>`}
-function meSeat(){return `<div class="seat ${L.talk==='me'?'talk':''}" style="left:600px;top:712px">
- <svg class="body" viewBox="0 0 140 120" aria-hidden="true"><rect x="22" y="14" width="96" height="100" rx="26" fill="#1F1F23" stroke="#2E2E33"/><path d="M22 120c4-34 22-50 48-50s44 16 48 50z" fill="#18181B"/></svg>
- <div class="face ${L.cam?'cam':''} ${S.realcam&&L.cam?'real':''}" style="${L.cam?'background:'+CAMBG[2]:''}"><video id="myvideo" autoplay playsinline muted></video><span>FN</span>${L.cam?'':'<em>câmera desligada</em>'}</div>
- <div class="badges">${L.mic?'':`<i title="Microfone desligado">${ic('micoff',13)}</i>`}${L.hand?'<i title="Mão levantada">✋</i>':''}</div>
- <div class="plate"><b>${meName()}</b><small>${L.talk==='me'?'<i class="talk-dot"></i>falando':L.hand?'✋ mão levantada':'de frente para a IA'}</small></div></div>`}
-function seatMenu(id){const s=L.seats.find(x=>x.id===id);openModal(`<div class="mh"><b>${esc(s.n)}</b><button class="xb" onclick="closeModal()" aria-label="Fechar">${ic('x',16)}</button></div><p class="mnote">${s.hand?'Levantou a mão para falar.':L.talk===id?'Está com a palavra.':'Está na mesa porque falou por último.'}</p><div class="mact col2"><button class="btnp" onclick="givePalavra('${id}')">${L.talk===id?'Encerrar a fala':'Dar a palavra'}</button><button class="btng" onclick="L.seats.find(x=>x.id==='${id}').mute=!L.seats.find(x=>x.id==='${id}').mute;closeModal();render()">${s.mute?'Pedir para abrir o microfone':'Silenciar'}</button><button class="btng" onclick="closeModal()">Fechar</button></div>`)}
-function givePalavra(id){if(L.talk===id){L.talk=null}else{L.talk=id;const s=L.seats.find(x=>x.id===id);if(s){s.hand=0;s.recent='falou agora'}}closeModal();render();toast(L.talk?'Palavra passada':'Fala encerrada')}
+/* ---------- SALA AO VIVO (v0.8 · layout corporativo: palco + pessoas + painel da IA) ---------- */
+const CAMBG=['linear-gradient(160deg,#4B5563,#1F2937)','linear-gradient(160deg,#57534E,#292524)','linear-gradient(160deg,#475569,#1E293B)','linear-gradient(160deg,#52525B,#27272A)'];
+function meetPeople(){
+ const gi=S.guest?S.guest.nome.split(/\s+/).map(w=>w[0]||'').join('').slice(0,2).toUpperCase():'FN';
+ const me={id:'me',n:S.guest?S.guest.nome+' (você)':'Você',i:gi,cam:L.cam,k:2,hand:L.hand,mute:!L.mic,me:1,cor:'#3F3F46'};
+ const ps=L.seats.map((x,k)=>({...x,k,cor:x.shirt}));
+ const pr=x=>(L.talk===x.id?0:x.share?1:x.hand?2:3);
+ return [...ps.sort((a,b)=>pr(a)-pr(b)),me];
+}
+function tile(x,cls){const talk=L.talk===x.id;const real=x.me&&S.realcam&&L.cam;
+ return `<div class="tile ${talk?'talk':''} ${cls||''}" ${x.me?'':`role="button" tabindex="0" onclick="seatMenu('${x.id}')"`} title="${esc(x.n)}">
+  <span class="tbg ${x.cam?'cam':''} ${real?'real':''}" style="${x.cam?'background:'+CAMBG[x.k%4]:''}">${x.me?'<video id="myvideo" autoplay playsinline muted></video>':''}<span class="tav" style="background:${x.cor}">${esc(x.i)}</span></span>
+  <span class="tname">${x.mute?`<i class="tmute">${ic('micoff',11)}</i>`:talk?'<i class="tspk"><b></b><b></b><b></b></i>':''}${esc(x.n)}</span>
+  ${x.hand?'<span class="tflag">✋<span class="ftx"> mão levantada</span></span>':x.share?`<span class="tflag">${ic('screen',11)}<span class="ftx"> apresentando</span></span>`:''}</div>`}
+function aiTile(cls){return `<div class="tile ai ${cls||''} ${window.AURA&&AURA.falando?'fala':''}" title="AURA, a IA, participa de todas as reuniões. Diga “AURA” e pergunte."><span class="tbg"><span class="airing"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="21" stroke="#2A2A2E" stroke-width="3" fill="none"/><g class="spin"><circle cx="24" cy="24" r="21" stroke="var(--cl)" stroke-width="3" fill="none" stroke-linecap="round" stroke-dasharray="34 132"/></g></svg><span>IA</span></span></span><span class="tname"><i class="live-dot"></i>AURA</span></div>`}
+function moreTile(){const o=SET(L.setor).ouvindo;return `<div class="tile more" role="button" tabindex="0" onclick="ouvintes()"><span class="tbg"><b>${o?'+'+o:'Todos'}</b><small>${o?'ouvindo':'participantes'}</small></span><span class="tname">Ver lista</span></div>`}
+function screenHtml(){return `<div class="shs"><div class="shs-h"><b>Resultado do teste — cardápio sazonal</b><small>Slide 3 de 8</small></div>
+ <div class="shs-b"><div class="shs-bars">${[[48,'Loja A'],[62,'Loja B'],[71,'Loja C'],[55,'Média da rede']].map(([v,l])=>`<div><i style="height:${v*1.2}%"></i><small>${l}</small></div>`).join('')}</div>
+ <div class="shs-k"><b>+8,4%</b><small>ticket médio nas lojas-teste</small><b>3/3</b><small>lojas aprovaram</small></div></div></div>`}
+function stageHtml(){return `<div class="stage"><div class="stage-in">${screenHtml()}</div><span class="stage-lbl">${ic('screen',13)} Carla (ex.) está apresentando</span></div>`}
+function meetHead(){const n=SET(L.setor).geral?60:8;return `<div class="mthd"><button class="livemenu" onclick="S.drawer=true;render()" aria-label="Abrir setores">${ic('menu',18)}</button>
+ <div class="mtl"><b>${meetName()}</b><small>16:05 · 38 min</small></div><span class="rec" title="A IA participa de todas as reuniões e não pode ser pausada"><i></i>Gravando · IA presente</span>
+ <span style="flex:1"></span><button class="pcount" onclick="ouvintes()">${ic('users',15)} ${n}</button><span class="aitop-live"></span></div>`}
+const TRANS=[['00:06:45','dec0'],['00:14:32','dec'],['00:15:05','tf'],['00:21:40',''],['00:23:50','now']];
+function aiTrans(){return `<ol class="trl">${TRANS.map(([ts,k])=>{const t=TRECHOS[ts];return `<li class="${k==='now'?'now':''}"><div class="trm"><b>${esc(t[0])}</b><button class="lnk" onclick="trecho('${ts}')">${ts}</button>${k==='dec'?'<span class="tg dec">decisão</span>':k==='tf'?'<span class="tg tf">tarefa</span>':''}</div><p>${esc(t[2])}${k==='now'?' <span class="typing"><i></i><i></i><i></i></span>':''}</p></li>`}).join('')}${window.AURA?AURA.transHtml():''}</ol>`}
+function aiAgora(){const ts=tasksOf(L.foco),done=ts.filter(x=>x.st==='concluida').length,tot=ts.length||1,late=ts.filter(isLate).length;const a=asOf(L.foco);
+ return `${window.AURA?AURA.agoraHtml():''}<section class="aisec aidec"><h4>Decisão ouvida</h4>${L.dec==='pendente'?`<p>${esc(L.decTxt)}</p><small class="mut">Ana (ex.) · <button class="lnk" onclick="trecho('00:14:32')">00:14:32</button></small><div class="aibtns"><button class="bt pri" onclick="decide('confirmada')">Confirmar na ata</button><button class="bt" onclick="ajustarDec()">Ajustar</button><button class="bt gh" onclick="decide('ignorada')">Ignorar</button></div>`:`<p>${esc(L.decTxt)}</p><div class="aist ${L.dec==='confirmada'?'ok':''}">${L.dec==='confirmada'?'✓ Confirmada para a ata':'Ignorada'} · <button class="lnk" onclick="L.dec='pendente';render()">desfazer</button></div>`}</section>
+ <section class="aisec aimem"><h4>Assunto em pauta</h4><button class="aititle" onclick="openAs('${L.foco}')">${esc(a?a.t:'')} ${ic('link',12)}</button>
+  <div class="kpis">${[[Math.round(done/tot*100)+'%','progresso',''],[done+'/'+ts.length,'tarefas prontas',''],[late,'atrasadas',late?'bad':''],[L.foco==='0012'?'15/01':'—','prazo',''],[L.foco==='0012'?'22/01':'—','previsão',L.foco==='0012'?'bad':'']].map(([v,l,c])=>`<div class="kpi ${c}"><b>${v}</b><small>${l}</small></div>`).join('')}</div>
+  <small class="mut">Na memória: ${done} ${done===1?'tarefa feita':'tarefas feitas'} em 3 reuniões anteriores.</small></section>
+ <section class="aisec aimem"><h4>Tarefa ouvida</h4><div class="aitask"><b>Treinar equipes no sazonal</b><small>sem responsável · <button class="lnk" onclick="trecho('00:27:44')">00:27:44</button></small></div><small class="mut">Vai para o rascunho da ata ao sair.</small></section>
+ <section class="aisec aiag"><h4>Roteiro</h4><div class="agrow"><b>${L.agenda+1} de ${L.agendaItens.length} · ${L.agendaItens[L.agenda]}</b><button class="bt" onclick="L.agenda=(L.agenda+1)%L.agendaItens.length;render()">Próximo</button></div><div class="ab"><i style="width:${(L.agenda+1)/L.agendaItens.length*100}%"></i></div><small class="mut">${7+L.agenda*3} de 15 min</small></section>`}
+function aiAssunto(){const ts=tasksOf(L.foco),done=ts.filter(x=>x.st==='concluida'),open=ts.filter(x=>x.st!=='concluida');
+ return `<section class="aisec"><h4>Já foi feito</h4><ul class="dl">${done.map(x=>`<li><i class="ck">✓</i><div><b>${esc(x.t)}</b><span>${x.own?PESSOAS[x.own]:''} · <button class="lnk" onclick="trecho('${x.ts}')">${x.ts}</button></span></div></li>`).join('')||'<li class="more">Nada concluído ainda</li>'}</ul></section>
+ <section class="aisec"><h4>O que falta</h4><ul class="dl">${open.map(x=>`<li><i class="${isLate(x)?'lt':'op'}">${isLate(x)?'!':'○'}</i><div><b>${esc(x.t)}</b><span>${isLate(x)?'atrasada · ':''}${x.own?PESSOAS[x.own]:'sem responsável'}${x.pz?' · até '+fmtD(x.pz):''}</span></div></li>`).join('')}</ul></section>
+ <button class="bt wide" onclick="toast('A IA mostrou o resumo do assunto na tela de todos (simulado)')">Mostrar este resumo para todos</button>`}
+function aiPanel(){const tab=S.guest?'trans':(S.aitab||'agora');
+ return `<aside class="aipan" aria-label="Painel da IA"><div class="aiph"><span class="airing sm"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="21" stroke="#2A2A2E" stroke-width="4" fill="none"/><g class="spin"><circle cx="24" cy="24" r="21" stroke="var(--cl)" stroke-width="4" fill="none" stroke-linecap="round" stroke-dasharray="34 132"/></g></svg><span>IA</span></span><div><b>AURA</b><small>Presente em todas as reuniões · diga “AURA” e pergunte</small></div><button class="xb dk" onclick="S.aiOff=true;render()" aria-label="Recolher painel" title="Recolher painel">${ic('x',14)}</button></div>
+ ${S.guest?'<div class="gnote">Você está como convidado. A memória e as tarefas da empresa não aparecem para convidados.</div>':`<div class="aitabs" role="tablist">${[['agora','Agora'],['trans','Transcrição'],['assunto','Assunto']].map(([k,n])=>`<button role="tab" aria-selected="${tab===k}" onclick="S.aitab='${k}';render()">${n}</button>`).join('')}</div>`}
+ <div class="aibody">${tab==='trans'?aiTrans():tab==='assunto'?aiAssunto():aiAgora()}</div></aside>`}
 function live(){
  if(L.fim)return ataScreen();
- if(S.vista==='tela')return pres();
- if(MOB())return liveMobile();
- const done=tasksOf(L.foco).filter(x=>x.st==='concluida').length,tot=tasksOf(L.foco).length,late=tasksOf(L.foco).filter(isLate).length;
- return `<div class="room" id="room"><span class="aitop-live"></span><div class="scene" id="scene">
-  <div class="topinfo"><b>16:05</b><span>|</span>${meetName()}<span class="rec" title="A IA participa de todas as reuniões e não pode ser pausada"><i></i>Ao vivo · IA presente</span></div>
-  <div class="gnote">Você está como convidado. A memória e as tarefas da empresa não aparecem para convidados.</div><div class="cnt">${SET(L.setor).geral?60:8} participantes · 8 na mesa</div>
-  <button class="listen" onclick="ouvintes()" title="Ver todos os participantes"><span class="stack">${['JS','LP','TA','RG'].map((x,i)=>`<i style="background:${CAMBG[i%4]}">${x}</i>`).join('')}</span><b>${SET(L.setor).ouvindo?'+'+SET(L.setor).ouvindo+' ouvindo':'Participantes'}</b><small>ver lista</small></button>
-  <div class="tv" onclick="S.vista='tela';render()" title="Ampliar a tela compartilhada"><div class="screen">
-    <div class="sh-top"><span>Resultado do teste — cardápio sazonal</span><small>Tela de Carla (ex.)</small></div>
-    <div class="sh-body"><div class="bars">${[[48,'Loja A'],[62,'Loja B'],[71,'Loja C'],[55,'Média rede']].map(([v,l])=>`<div><i style="height:${v*1.1}px"></i><small>${l}</small></div>`).join('')}</div>
-    <div class="sh-txt"><b>+8,4%</b><small>ticket médio nas lojas-teste</small><b>3/3</b><small>lojas aprovaram</small></div></div>
-  </div><div class="stand"></div></div>
-  <div class="tablewrap"><div class="table"><div class="felt"></div></div></div>
-  <div class="tablecards ${L.pausa?'paused':''}">
-   <div class="tc-title">${L.pausa?'IA pausada — nada está sendo transcrito':`IA na mesa · <b>${esc(asOf(L.foco).t)}</b> <span>dito por Carla (ex.) às 00:23:50</span>`}</div>
-   <div class="cards">${[[Math.round(done/tot*100)+'%','progresso',''],[done+'/'+tot,'tarefas prontas',''],[late,'atrasadas',late?'bad':''],[L.foco==='0012'?'15/01':'—','prazo combinado',''],[L.foco==='0012'?'22/01':'—','previsão · +7 dias','bad']].map(([v,l,c],i)=>`<button class="pcard ${c} ${c?'hl':''}" style="--d:${i*80}ms" onclick="${i<3?"openAs('"+L.foco+"')":"trecho('00:14:32')"}"><b>${v}</b><small>${l}</small></button>`).join('')}</div>
-   <button class="memline" onclick="S.vista='tela';render()"><i>✓</i>Da memória: <b>${done} ${done===1?'tarefa já feita':'tarefas já feitas'}</b> em 3 reuniões · ver</button>
-   ${L.dec==='pendente'?`<div class="flushbar">Decisão ouvida: ${esc(L.decTxt)}</div><div class="callbar"><span>Confirmar para a ata?</span><button class="cb ok" onclick="decide('confirmada')">Confirmar</button><button class="cb" onclick="ajustarDec()">Ajustar</button><button class="cb ghost" onclick="decide('ignorada')">Ignorar</button></div>`:`<div class="flushbar">${L.dec==='confirmada'?'✓ Decisão confirmada para a ata':'Decisão ignorada'}: ${esc(L.decTxt)} <button class="lnk" onclick="L.dec='pendente';render()">desfazer</button></div>`}
-  </div>
-  <div class="seat ai" style="left:600px;top:250px"><div class="orb ${L.pausa?'off':''}"><svg viewBox="0 0 96 96"><circle cx="48" cy="48" r="42" stroke="#2A2A2E" stroke-width="5" fill="none"/>${L.pausa?'':'<g class="spin"><circle cx="48" cy="48" r="42" stroke="var(--cl)" stroke-width="5" fill="none" stroke-linecap="round" stroke-dasharray="70 264"/></g>'}</svg><span>IA</span></div>
-   <div class="plate"><b>Hummm! IA</b><small><i class="live-dot" style="${L.pausa?'background:#71717A':''}"></i>${L.pausa?'pausada':'ouvindo · mostrando para todos'}</small></div></div>
-  ${L.seats.map((s,k)=>seatHtml(s,k,POS[k][0],POS[k][1])).join('')}
-  ${meSeat()}
-  <button class="agenda" onclick="L.agenda=(L.agenda+1)%L.agendaItens.length;render()" title="Clique para ir ao próximo item"><small>Roteiro · clique para avançar</small><b>${L.agenda+1} de ${L.agendaItens.length} · ${L.agendaItens[L.agenda]}</b><div class="ab"><i style="width:${(L.agenda+1)/L.agendaItens.length*100}%"></i></div><small>${7+L.agenda*3} de 15 min</small></button>
- </div></div>${ctrlbar()}`;
+ const gal=S.vista==='galeria',ppl=meetPeople(),mob=MOB(),panel=mob||!S.aiOff;
+ const main=gal?`<div class="gallery">${aiTile()}${ppl.slice(0,7).map(x=>tile(x)).join('')}<div class="tile scr" role="button" tabindex="0" onclick="S.vista='palco';render()"><span class="tbg"><span class="stage-in">${screenHtml()}</span></span><span class="tname">${ic('screen',11)} Tela de Carla (ex.)</span></div></div>`
+  :`${stageHtml()}<div class="tstrip">${aiTile()}${ppl.map(x=>tile(x)).join('')}${moreTile()}</div>`;
+ return `<div class="meet ${panel?'':'nopanel'} ${BAR()==='C'?'barC':''} ${mob?'mob':''}">${meetHead()}<div class="mbody"><div class="mmain">${main}</div>${panel?aiPanel():''}</div></div>${ctrlbar()}`;
 }
-
-/* ---------- sala ao vivo no celular: mesma reunião em lista vertical ---------- */
-function liveMobile(){
- const ts=tasksOf(L.foco),done=ts.filter(x=>x.st==='concluida').length,tot=ts.length,late=ts.filter(isLate).length;
- const mesa=[...L.seats.map((x,k)=>({...x,k})),{id:'me',n:'Você',i:'FN',cam:L.cam,k:2,hand:L.hand,mute:!L.mic,me:1}];
- return `<div class="mroom"><span class="aitop-live"></span><button class="livemenu" onclick="S.drawer=true;render()" aria-label="Abrir setores">${ic('menu',18)}</button>
-  <div class="mtop"><span class="rec"><i></i>Ao vivo · IA presente</span><b>${meetName()}</b><small>16:05 · ${SET(L.setor).geral?60:8} pessoas</small></div>
-  <div class="gnote">Você está como convidado. A memória e as tarefas da empresa não aparecem para convidados.</div><div class="mtv" onclick="S.vista='tela';render()"><div class="sh-top"><span>Resultado do teste — sazonal</span><small>Tela de Carla (ex.) · toque para ampliar</small></div>
-   <div class="sh-body"><div class="bars">${[[48,'A'],[62,'B'],[71,'C'],[55,'Rede']].map(([v,l])=>`<div><i style="height:${v*.9}px"></i><small>${l}</small></div>`).join('')}</div><div class="sh-txt"><b>+8,4%</b><small>ticket médio</small><b>3/3</b><small>lojas aprovaram</small></div></div></div>
-  <div class="mia"><div class="orb sm ${L.pausa?'off':''}"><svg viewBox="0 0 96 96"><circle cx="48" cy="48" r="42" stroke="#2A2A2E" stroke-width="6" fill="none"/>${L.pausa?'':'<g class="spin"><circle cx="48" cy="48" r="42" stroke="var(--cl)" stroke-width="6" fill="none" stroke-linecap="round" stroke-dasharray="70 264"/></g>'}</svg><span>IA</span></div><div><b>Hummm! IA</b><small>${L.pausa?'pausada — nada é transcrito':'ouvindo · mostrando para todos'}</small></div></div>
-  <div class="mseats">${mesa.map(x=>`<button class="msp ${L.talk===x.id?'talk':''}" ${x.me?'':`onclick="seatMenu('${x.id}')"`}><span class="face ${x.cam?'cam':''} ${x.me&&S.realcam&&L.cam?'real':''}" style="${x.cam?'background:'+CAMBG[x.k%4]:''}">${x.me?'<video id="myvideo" autoplay playsinline muted></video>':''}<span>${x.i}</span>${x.hand?'<em class="hb">✋</em>':''}${x.mute?`<em class="mb">${ic('micoff',11)}</em>`:''}</span><small>${esc(x.n.replace(' (ex.)',''))}</small></button>`).join('')}<button class="msp" onclick="ouvintes()"><span class="face more">${SET(L.setor).ouvindo?"+"+SET(L.setor).ouvindo:"…"}</span><small>${SET(L.setor).ouvindo?"ouvindo":"todos"}</small></button></div>
-  <div class="mcards ${L.pausa?'paused':''}"><div class="tc-title">Na mesa · <b>${esc(asOf(L.foco).t)}</b></div>
-   <div class="cards">${[[Math.round(done/tot*100)+'%','progresso',''],[done+'/'+tot,'prontas',''],[late,'atrasadas',late?'bad':''],[L.foco==='0012'?'15/01':'—','prazo',''],[L.foco==='0012'?'22/01':'—','previsão','bad']].map(([v,l,c],i)=>`<button class="pcard ${c}" onclick="${i<3?"openAs('"+L.foco+"')":"trecho('00:14:32')"}"><b>${v}</b><small>${l}</small></button>`).join('')}</div>
-   <button class="memline" onclick="S.vista='tela';render()"><i>✓</i>Da memória: <b>${done} ${done===1?'tarefa já feita':'tarefas já feitas'}</b> · ver</button></div>
-  ${L.dec==='pendente'?`<div class="mdec"><small>Decisão ouvida</small><b>${esc(L.decTxt)}</b><div class="row2"><button class="cb ok" onclick="decide('confirmada')">Confirmar</button><button class="cb" onclick="ajustarDec()">Ajustar</button><button class="cb ghost" onclick="decide('ignorada')">Ignorar</button></div></div>`:`<div class="mdec"><small>${L.dec==='confirmada'?'✓ Decisão confirmada para a ata':'Decisão ignorada'}</small><b>${esc(L.decTxt)}</b><button class="lnk" onclick="L.dec='pendente';render()">desfazer</button></div>`}
-  <button class="magenda" onclick="L.agenda=(L.agenda+1)%L.agendaItens.length;render()"><small>Roteiro · toque para avançar</small><b>${L.agenda+1} de ${L.agendaItens.length} · ${L.agendaItens[L.agenda]}</b><div class="ab"><i style="width:${(L.agenda+1)/L.agendaItens.length*100}%"></i></div></button>
- </div>${ctrlbar()}`;
-}
-function ctrlbar(){return `<div class="ctrl" role="toolbar" aria-label="Controles da reunião"><div class="viewtog" role="group" aria-label="Visualização"><button aria-pressed="${S.vista!=='tela'}" onclick="S.vista='mesa';render()">Mesa</button><button aria-pressed="${S.vista==='tela'}" onclick="S.vista='tela';render()">Tela grande</button></div>
- <div class="cg"><button class="cc ${L.mic?'on':'off'}" onclick="L.mic=!L.mic;render();toast(L.mic?'Microfone ligado':'Microfone desligado')" aria-label="${L.mic?'Desligar':'Ligar'} microfone" title="Microfone">${ic(L.mic?'mic':'micoff')}</button><button class="cc ${L.cam?'on':'off'}" onclick="toggleCam()" aria-label="${L.cam?'Desligar':'Ligar'} câmera" title="Câmera">${ic(L.cam?'cam':'camoff')}</button><button class="cc ${S.vista==='tela'?'act':''}" onclick="S.vista=S.vista==='tela'?'mesa':'tela';render()" aria-label="Compartilhar tela" title="Compartilhar tela">${ic('screen')}</button><button class="cc ${L.hand?'act':''}" onclick="L.hand=!L.hand;render();toast(L.hand?'Mão levantada: você vai para a fila':'Mão abaixada')" aria-label="Levantar a mão" title="Levantar a mão">✋</button><button class="cc end" onclick="sairReuniao()" aria-label="Sair e encerrar" title="Sair">${ic('phone')}</button></div>
- <button class="camtest" onclick="startCam()">Testar minha câmera na bolinha</button></div>`}
+function ctrlbar(){const gal=S.vista==='galeria';return `<div class="ctrl" role="toolbar" aria-label="Controles da reunião"><div class="viewtog" role="group" aria-label="Visualização"><button aria-pressed="${!gal}" onclick="S.vista='palco';render()">Palco</button><button aria-pressed="${gal}" onclick="S.vista='galeria';render()">Galeria</button></div>
+ <div class="cg"><button class="cc ${L.mic?'on':'off'}" onclick="L.mic=!L.mic;render();toast(L.mic?'Microfone ligado':'Microfone desligado')" aria-label="${L.mic?'Desligar':'Ligar'} microfone" title="Microfone">${ic(L.mic?'mic':'micoff')}</button><button class="cc ${L.cam?'on':'off'}" onclick="toggleCam()" aria-label="${L.cam?'Desligar':'Ligar'} câmera" title="Câmera">${ic(L.cam?'cam':'camoff')}</button><button class="cc" onclick="toast('Compartilhar sua tela (simulado). A tela da Carla continua no palco.')" aria-label="Compartilhar tela" title="Compartilhar tela">${ic('screen')}</button><button class="cc ${L.hand?'act':''}" onclick="L.hand=!L.hand;render();toast(L.hand?'Mão levantada: você vai para o destaque':'Mão abaixada')" aria-label="Levantar a mão" title="Levantar a mão">✋</button><button class="cc ${S.aiOff&&!MOB()?'':'act'} aitog" onclick="if(MOB()){const p=document.querySelector('.aipan');p&&p.scrollIntoView({behavior:'smooth'})}else{S.aiOff=!S.aiOff;render()}" aria-label="Painel da IA" title="Painel da IA"><span class="ia-t">IA</span></button><button class="cc end" onclick="sairReuniao()" aria-label="Sair da reunião" title="Sair">${ic('phone')}</button></div>
+ <button class="camtest" onclick="startCam()">Testar minha câmera</button></div>`}
+function seatMenu(id){const s=L.seats.find(x=>x.id===id);openModal(`<div class="mh"><b>${esc(s.n)}</b><button class="xb" onclick="closeModal()" aria-label="Fechar">${ic('x',16)}</button></div><p class="mnote">${s.hand?'Levantou a mão para falar.':L.talk===id?'Está com a palavra.':'Aparece em destaque porque falou por último.'}</p><div class="mact col2"><button class="btnp" onclick="givePalavra('${id}')">${L.talk===id?'Encerrar a fala':'Dar a palavra'}</button><button class="btng" onclick="L.seats.find(x=>x.id==='${id}').mute=!L.seats.find(x=>x.id==='${id}').mute;closeModal();render()">${s.mute?'Pedir para abrir o microfone':'Silenciar'}</button><button class="btng" onclick="closeModal()">Fechar</button></div>`)}
+function givePalavra(id){if(L.talk===id){L.talk=null}else{L.talk=id;const s=L.seats.find(x=>x.id===id);if(s){s.hand=0;s.recent='falou agora'}}closeModal();render();toast(L.talk?'Palavra passada':'Fala encerrada')}
 function toggleCam(){L.cam=!L.cam;render();if(L.cam&&S.stream)attachCam();toast(L.cam?'Câmera ligada':'Câmera desligada')}
 async function startCam(){try{S.stream=await navigator.mediaDevices.getUserMedia({video:true,audio:false});S.realcam=true;L.cam=true;render();attachCam();toast('Sua câmera aparece só no seu navegador')}catch(e){toast('Não foi possível abrir a câmera neste navegador')}}
 function attachCam(){const v=$('#myvideo');if(v&&S.stream){v.srcObject=S.stream}}
 function decide(st){L.dec=st;render();toast(st==='confirmada'?'Decisão confirmada: vai para a ata':'Decisão ignorada')}
 function ajustarDec(){openModal(`<div class="mh"><b>Ajustar a decisão</b><button class="xb" onclick="closeModal()" aria-label="Fechar">${ic('x',16)}</button></div><label class="fl">Texto da decisão<textarea id="dectx" rows="3">${esc(L.decTxt)}</textarea></label><div class="mact"><button class="btng" onclick="closeModal()">Cancelar</button><button class="btnp" onclick="L.decTxt=$('#dectx').value.trim()||L.decTxt;L.dec='confirmada';closeModal();render();toast('Decisão ajustada e confirmada')">Salvar e confirmar</button></div>`)}
-function ouvintes(){const nomes=['Joana S.','Luís P.','Tânia A.','Rogério G.','Kátia B.','Paulo M.','Vera C.','Sérgio N.','Diana F.','Hugo L.','Otávio R.','Clara E.'];
- openModal(`<div class="mh"><b>Participantes · 60</b><button class="xb" onclick="closeModal()" aria-label="Fechar">${ic('x',16)}</button></div><input class="fin" placeholder="Buscar pessoa" oninput="document.querySelectorAll('.plist li').forEach(li=>li.hidden=!li.textContent.toLowerCase().includes(this.value.toLowerCase()))"><ul class="plist">${nomes.map((n,i)=>`<li><span class="av2" style="width:26px;height:26px;background:${['#334155','#7C2D12','#0F766E','#4338CA'][i%4]};font-size:10px">${n.split(' ').map(w=>w[0]).join('')}</span>${n} (ex.)<small>ouvindo</small><button class="cb" onclick="closeModal();toast('${n} foi chamado(a) para a mesa')">Chamar à mesa</button></li>`).join('')}<li class="more2">+ 40 pessoas (exemplo)</li></ul>`)}
-function pres(){
- const ts=tasksOf(L.foco),done=ts.filter(x=>x.st==='concluida'),open=ts.filter(x=>x.st!=='concluida');
- return `<div class="pres"><div class="pmain">
-  <div class="phead"><span class="rec"><i></i>Ao vivo</span><b>Carla (ex.) está apresentando</b><span style="flex:1"></span><button class="back" onclick="S.vista='mesa';render()">Voltar para a mesa</button></div>
-  <div class="bigtv"><div class="bigscreen"><div class="sh-top"><span style="font-size:18px">Resultado do teste — cardápio sazonal</span><small style="font-size:12px">Slide 3 de 8 · tela de Carla (ex.)</small></div>
-   <div class="sh-body" style="gap:40px;padding-top:20px"><div class="bars" style="gap:28px">${[[48,'Loja A'],[62,'Loja B'],[71,'Loja C'],[55,'Média da rede']].map(([v,l])=>`<div><i style="height:${v*(MOB()?1.6:3.6)}px"></i><small style="font-size:13px">${l}</small></div>`).join('')}</div>
-   <div class="sh-txt" style="width:200px;font-size:13px"><b style="font-size:44px">+8,4%</b><small>ticket médio nas lojas-teste</small><b style="font-size:44px;margin-top:16px">3/3</b><small>lojas aprovaram</small></div></div></div></div>
-  <div class="strip">${L.seats.map((x,k)=>`<div class="sp ${L.talk===x.id?'talk':''}"><div class="face ${x.cam?'cam':''}" style="${x.cam?`background:${CAMBG[k%4]}`:''}"><span>${x.i}</span></div><small>${esc(x.n)}${x.hand?' · ✋':''}</small></div>`).join('')}<div class="sp"><div class="face cam" style="background:${CAMBG[2]}"><span>FN</span></div><small>Você</small></div></div>
- </div>
- <aside class="aip">
-  <div class="aih"><div class="orb sm"><svg viewBox="0 0 96 96"><circle cx="48" cy="48" r="42" stroke="#2A2A2E" stroke-width="6" fill="none"/>${L.pausa?'':'<g class="spin"><circle cx="48" cy="48" r="42" stroke="var(--cl)" stroke-width="6" fill="none" stroke-linecap="round" stroke-dasharray="70 264"/></g>'}</svg><span>IA</span></div><div><b>Hummm! IA</b><small>${L.pausa?'pausada':'ouvindo e consultando a memória'}</small></div></div>
-  <div class="step1"><small>1 · O que ouvi agora</small><p>“${esc(TRECHOS['00:23:50'][2])}”</p><button class="srcc lnk" onclick="trecho('00:23:50')">Carla (ex.) · 00:23:50</button></div>
-  <div class="step1"><small>2 · O que encontrei na memória</small><b class="pt">${esc(asOf(L.foco).t)}</b><div class="pb"><i style="width:${Math.round(done.length/ts.length*100)}%"></i></div><span class="mut">${done.length} de ${ts.length} tarefas · em 3 reuniões anteriores</span></div>
-  <div class="step1"><small>3 · Já foi feito</small><ul class="dl">${done.map(x=>`<li><i class="ck">✓</i><div><b>${esc(x.t)}</b><span>${x.own?PESSOAS[x.own]:''} · <button class="lnk" onclick="trecho('${x.ts}')">${x.ts}</button></span></div></li>`).join('')||'<li class="more">Nada concluído ainda</li>'}</ul></div>
-  <div class="step1"><small>4 · O que falta</small><ul class="dl">${open.map(x=>`<li><i class="${isLate(x)?'lt':'op'}">${isLate(x)?'!':'○'}</i><div><b>${esc(x.t)}</b><span>${isLate(x)?'atrasada · ':''}${x.own?PESSOAS[x.own]:'sem responsável'}${x.pz?' · até '+fmtD(x.pz):''}</span></div></li>`).join('')}</ul></div>
-  <div class="callbar" style="margin-top:auto"><span>Mostrar isto na mesa?</span><button class="cb ok" onclick="S.vista='mesa';render();toast('A IA colocou o projeto na mesa para todos')">Mostrar</button><button class="cb" onclick="toast('Só você está vendo este painel')">Só para mim</button></div>
- </aside></div>${ctrlbar()}`;
-}
-function fitRoom(){const r=$('#room'),s=$('#scene');if(!r||!s)return;const k=Math.min(r.clientWidth/1200,r.clientHeight/820);s.style.transform=`scale(${k})`;s.style.left=((r.clientWidth-1200*k)/2)+'px';s.style.top=Math.max(0,(r.clientHeight-820*k)/2)+'px'}
-addEventListener('resize',()=>{fitRoom();const m=MOB();if(m!==window._mob){window._mob=m;render()}});window._mob=MOB();
+function ouvintes(){const nomes=['Joana S.','Luís P.','Tânia A.','Rogério G.','Kátia B.','Paulo M.','Vera C.','Sérgio N.','Diana F.','Hugo L.','Otávio R.','Clara E.'];const n=SET(L.setor).geral?60:8;
+ openModal(`<div class="mh"><b>Participantes · ${n}</b><button class="xb" onclick="closeModal()" aria-label="Fechar">${ic('x',16)}</button></div><input class="fin" placeholder="Buscar pessoa" oninput="document.querySelectorAll('.plist li').forEach(li=>li.hidden=!li.textContent.toLowerCase().includes(this.value.toLowerCase()))"><ul class="plist">${nomes.map((nm,i)=>`<li><span class="av2" style="width:26px;height:26px;background:${['#334155','#7C2D12','#0F766E','#4338CA'][i%4]};font-size:10px">${nm.split(' ').map(w=>w[0]).join('')}</span>${nm} (ex.)<small>ouvindo</small><button class="cb" onclick="closeModal();toast('${nm} foi convidado(a) a falar')">Convidar a falar</button></li>`).join('')}<li class="more2">+ ${Math.max(0,n-20)} pessoas (exemplo)</li></ul>`)}
+function fitRoom(){}
+addEventListener('resize',()=>{const m=MOB();if(m!==window._mob){window._mob=m;render()}});window._mob=MOB();
 
 /* ---------- ATA ao sair da reunião ---------- */
 /* ---------- ASSUNTOS ---------- */
@@ -1299,16 +1377,16 @@ function conviteScreen(){const c=S.convite||{t:'Reunião',setor:'geral'};return 
  <div class="gwarn">${ic('live',16)}<span>A IA da Hummm! participa desta reunião e transcreve o que for falado, para gerar a ata. Ao entrar, você concorda com isso.</span></div>
  <button class="btnp wide" onclick="entrarConvidado()">Entrar na reunião</button>
  <button class="lnk mut" onclick="S.tela=logado()?'chat':'login';S.convite=null;render()">${logado()?'Voltar ao protótipo (você é '+esc(DB.me.nome.split(' ')[0])+')':'Tem conta na Hummm!? Entrar'}</button></div></div>`}
-function entrarConvidado(){const n=$('#gnome').value.trim();if(!n){$('#gnome').focus();toast('Informe seu nome');return}S.guest={nome:n};L.setor=S.convite.setor;L.foco=focoDe(L.setor);L.fim=false;S.vista='mesa';S.tela='live';render();toast('Você entrou como convidado')}
+function entrarConvidado(){const n=$('#gnome').value.trim();if(!n){$('#gnome').focus();toast('Informe seu nome');return}S.guest={nome:n};L.setor=S.convite.setor;L.foco=focoDe(L.setor);L.fim=false;S.vista='palco';S.tela='live';render();toast('Você entrou como convidado')}
 const focoDe=sid=>{const s=SET(sid);const l=DB.assuntos.filter(a=>s.geral||a.setor===sid);const f=l.find(a=>a.id==='0012')||l.find(a=>a.st==='andamento')||l[0];return f?f.id:'0012'};
 const meetName=()=>{const s=SET(L.setor||S.setor);return s.geral?'Reunião Geral':'Reunião de '+s.n};
 const meName=()=>S.guest?esc(S.guest.nome)+' · convidado':'Você · Fábio (ex.)';
-function enterLive(){L.fim=false;S.vista='mesa';L.setor=S.setor;L.foco=focoDe(S.setor);S.tela='live';S.drawer=false;S.menu=null;render()}
+function enterLive(){L.fim=false;S.vista='palco';L.setor=S.setor;L.foco=focoDe(S.setor);S.tela='live';S.drawer=false;S.menu=null;render()}
 
 /* ---------- ata: na Reunião Geral, a IA leva cada assunto ao setor ---------- */
 function sairReuniao(){
  if(S.guest){S.tela='tchau';render();return}
- L.fim=true;S.vista='mesa';const g=SET(L.setor).geral;
+ L.fim=true;S.vista='palco';const g=SET(L.setor).geral;
  L.ata={dec:[{t:L.decTxt,ts:'00:14:32',st:L.dec==='confirmada'?'ok':L.dec==='ignorada'?'no':null},{t:'Avaliar o ponto em Sorocaba (fala vaga — pode não ser decisão)',ts:'00:31:02',st:null,low:1}],
   tf:[{t:'Treinar equipes no sazonal',own:'',pz:'',ts:'00:27:44',as:'0012',st:null},{t:'Definir a data do lançamento na rede',own:'CM',pz:'2026-12-10',ts:'00:15:05',as:'0012',st:null},{t:'Levantar dados do atraso no iFood',own:'BC',pz:'',ts:'00:21:40',as:'0014',st:null,low:1}],
   enc:g?DB.enc.filter(e=>!e.st).map(e=>e.id):[]};

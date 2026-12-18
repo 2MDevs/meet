@@ -53,7 +53,10 @@ async def m():
     await ok("chat do setor responde só do setor", await pg.locator(".alist li").count()==2)
     # sala do setor
     await ok("contador da sala", "2" in await pg.inner_text(".vch .vc"))
-    await pg.click(".vch"); await pg.wait_for_timeout(400); await ok("entra na sala do setor", "Reunião de Marketing" in await pg.inner_text(".topinfo")); await ok("você aparece na sala", await pg.locator(".vmem >> text=Você").count()==1); await shot("01 sala marketing")
+    await pg.click(".vch"); await pg.wait_for_timeout(400); await ok("entra na sala do setor", "Reunião de Marketing" in await pg.inner_text(".mthd")); await ok("você aparece na sala", await pg.locator(".vmem >> text=Você").count()==1); await shot("01 sala marketing")
+    await ok("sala nova: palco e faixa de pessoas", await pg.locator(".stage").count()==1 and await pg.locator(".tstrip .tile").count()>=3)
+    await ok("sala nova: painel da AURA", "AURA" in await pg.inner_text(".aipan"))
+    await pg.click(".viewtog button:has-text('Galeria')"); await ok("sala nova: galeria", await pg.locator(".gallery").count()==1); await pg.click(".viewtog button:has-text('Palco')")
     await pg.click(".cc.end"); await pg.wait_for_timeout(200); await ok("ata do setor", "Marketing" in await pg.inner_text(".ata h2"))
     await pg.click("button.ghost:has-text('Voltar para a sala')")
     # trancado
@@ -82,7 +85,7 @@ async def m():
     await pg.click("button:has-text('Testar como convidado')"); await shot("06 convidado")
     await pg.click("button:has-text('Entrar na reunião')"); await ok("pede nome", "nome" in (await toast()).lower())
     await pg.fill("#gnome","Marcos"); await pg.click("button:has-text('Entrar na reunião')"); await pg.wait_for_timeout(400)
-    await ok("convidado na sala sem menu", await pg.locator(".srv").is_hidden()); await ok("convidado não vê memória", await pg.locator(".tablecards").is_hidden()); await ok("nome do convidado", "Marcos" in await pg.inner_text(".seat:last-of-type .plate") or await pg.locator("text=Marcos · convidado").count()>0); await shot("07 convidado na sala")
+    await ok("convidado na sala sem menu", await pg.locator(".srv").is_hidden()); await ok("convidado não vê memória", await pg.locator(".aitabs").count()==0 and await pg.locator(".kpis").count()==0); await ok("nome do convidado", await pg.locator(".tile:has-text('Marcos')").count()>0); await shot("07 convidado na sala")
     await pg.click(".cc.end"); await ok("convidado sai", await pg.locator("text=Você saiu da reunião").count()==1); await pg.click("text=Voltar ao protótipo")
     await ok("agendada aparece", await pg.locator(".ag:has-text('Visita a Campinas')").count()==1)
     # ata da Reunião Geral com encaminhamento

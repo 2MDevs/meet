@@ -215,7 +215,9 @@ function perguntarAura(txt){
  S.linhas.push({t:Date.now()-S.inicio,quem:'AURA',txt:r.texto,aura:1,refs:r.refs.map(x=>({id:x.id,t:x.t,quem:x.quem,pz:x.pz,st:x.st,ts:x.ts,reuniao:x.reuniao}))});salvar();
  /* enquanto ela fala o microfone não transcreve, para ela não ouvir a própria voz */
  S.auraFalando=true;try{S.rec&&S.rec.stop()}catch(e){}
- AURA.falar(r.texto,{onInicio:()=>status('AURA respondendo…'),onFim:()=>{S.auraFalando=false;if(!S.encerrada&&S.mic){try{S.rec.start()}catch(e){}status('ouvindo e transcrevendo')}}});
+ status('AURA respondendo…');
+ /* no site no ar a voz vem do servidor (Gemini); sem servidor, usa a voz do navegador */
+ AURA.publicar({sala:'teste',quem:S.falante,pergunta:txt,texto:r.texto}).then(ev=>AURA.tocar(ev&&ev.id?ev:{texto:r.texto},{onFim:()=>{S.auraFalando=false;if(!S.encerrada&&S.mic){try{S.rec.start()}catch(e){}status('ouvindo e transcrevendo')}}}));
  if(S.tab==='tr')pintarTr();return r}
 const cap=t=>t.charAt(0).toUpperCase()+t.slice(1)+(/[.!?]$/.test(t)?'':'.');
 function status(t){$('#aistatus').textContent=t;$('#orb').classList.toggle('idle',!(S.mic&&!S.encerrada&&t.startsWith('ouvindo')))}

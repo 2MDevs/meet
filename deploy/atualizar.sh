@@ -50,5 +50,10 @@ dados = {
 tmp = arq + ".tmp"; json.dump(dados, open(tmp, "w"), ensure_ascii=False, indent=1); os.replace(tmp, arq)
 PY
 chmod 644 "$STATE_DIR/versao.json"
+# a API (meet-api.py) só carrega código novo ao reiniciar: reinicia quando o arquivo mudou
+API_HASH="$(sha1sum "$APP_DIR/deploy/meet-api.py" | cut -c1-40)"
+if [ "$(cat "$STATE_DIR/api.hash" 2>/dev/null)" != "$API_HASH" ] && command -v systemctl >/dev/null; then
+  systemctl restart --no-block meet-api.service 2>/dev/null || true
+fi
 [ "$RESULTADO" != "sem novidades" ] && echo "$(agora) $ORIGEM $RESULTADO ${ANTES:0:7} -> ${DEPOIS:0:7} $ERRO"
 exit 0

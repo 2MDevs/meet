@@ -23,12 +23,12 @@ Baixe `prototipo/index.html` e abra no Chrome, Edge ou Safari. No celular, abra 
 
 O que você muda fica guardado só no seu navegador. Para voltar ao começo, use **Configurações da conta → Dados do protótipo → Restaurar dados de exemplo**.
 
-## Estrutura do protótipo (v0.7)
+## Estrutura do protótipo (v0.8)
 
 - **Login, cadastro e recuperação de senha.** O site abre na tela de login. Dá para criar conta (nome, e-mail, setor, senha e ciência da transcrição), recuperar a senha por código e entrar com a conta de exemplo (Diretoria). No protótipo as contas ficam só no navegador; o login real precisa de servidor antes de ir para produção.
 - **Setores no menu da esquerda**, no estilo do Discord. O setor **Geral** é a Reunião Geral.
 - **Em cada setor:**
-  - sala de reunião com o número de pessoas dentro;
+  - sala de reunião com o número de pessoas dentro. A sala tem o palco (tela compartilhada), a faixa com quem fala ou levanta a mão, o painel da AURA (Agora, Transcrição, Assunto) e o modo Galeria;
   - reuniões agendadas;
   - conversa com a IA;
   - Kanban de tarefas e de assuntos;
@@ -38,7 +38,7 @@ O que você muda fica guardado só no seu navegador. Para voltar ao começo, use
 - **Setor trancado:** só os cargos escolhidos nas configurações do setor podem entrar.
 - **Reunião Geral:** a IA lê a transcrição e encaminha cada assunto para o setor responsável. Alguém confirma antes de o assunto ir para o setor.
 - **Link de convite:** a pessoa entra sem conta, só informando o nome. Convidados não veem a memória nem as tarefas da empresa.
-- **AURA responde por voz.** Quando alguém fala “AURA” na reunião (por exemplo: “AURA, qual o prazo definido para entender o motivo do atraso do iFood?”), ela responde em voz alta, a resposta entra na transcrição e as tarefas usadas aparecem como referência. Na sala, toque em **Ativar microfone** no quadro da AURA (Chrome ou Edge) ou em **Exemplo**. Convidados não recebem dados das tarefas. No protótipo as respostas vêm de regras simples sobre as tarefas; no produto quem responde é o Claude.
+- **AURA responde por voz para todos da sala.** Quando alguém fala “AURA” na reunião (por exemplo: “AURA, qual o prazo definido para entender o motivo do atraso do iFood?”), ela responde em voz alta e **todos da sala ouvem**, não só quem perguntou. A pergunta e a resposta entram na transcrição, e as tarefas usadas aparecem como referência. No painel da AURA, toque em **Ativar microfone** (Chrome ou Edge) ou em **Exemplo**. Convidados não recebem dados das tarefas. No protótipo as respostas vêm de regras simples sobre as tarefas; no produto quem responde é o Claude.
 - **A IA não pode ser pausada.** Todos são avisados ao entrar de que a reunião é transcrita.
 - **Configurações:** há as configurações da conta e as configurações de cada setor.
 
@@ -56,6 +56,16 @@ O instalador:
 - cria o site no nginx sem mexer nos outros sites;
 - emite o HTTPS;
 - liga a atualização automática.
+
+## Voz profissional da AURA (Gemini)
+
+A voz é gerada no servidor pelo Gemini (texto para fala) e tocada para todos da sala. A chave fica só na VPS, nunca no navegador. Para ligar, rode na VPS:
+
+```bash
+sudo mkdir -p /etc/meet && echo 'GEMINI_API_KEY=sua-chave-aqui' | sudo tee /etc/meet/aura.env >/dev/null && sudo chmod 600 /etc/meet/aura.env
+```
+
+Não precisa reiniciar nada. Opcional, no mesmo arquivo: `GEMINI_TTS_VOZ=Kore` (outra voz do Gemini) e `GEMINI_TTS_MODEL=gemini-3.8-flash-tts`. Sem a chave, todos da sala continuam ouvindo a AURA, com a voz do próprio navegador.
 
 ## Atualização automática
 
