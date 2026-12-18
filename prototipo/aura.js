@@ -225,6 +225,7 @@ function receber(ev){
  if(ev.tipo==='camera'){if(ev.sala===salaAtual()){A.cam=!!ev.ligada;A.camAuto=ev.auto!==false;atualizar()}return}
  if(ev.tipo==='fala'){l.push({quem:ev.quem||'Alguém',txt:ev.txt,hora:ev.hora||relogio(),fala:1});atualizar(true);return}
  if(ev.pergunta)l.push({quem:ev.quem||'Alguém',txt:ev.pergunta,hora:ev.hora||relogio(),pergunta:1});
+ A.rindo=!ev.pergunta;
  l.push({quem:'AURA',reacao:!ev.pergunta,txt:ev.texto,hora:ev.hora||relogio(),aura:1,refs:ev.refs||[]});
  if(ev.sala!==salaAtual()||!naSala()){atualizar();return}
  tocar(ev,{onInicio:()=>{A.estado='falando';pausar();atualizar()},onFim:()=>{A.estado='pronta';retomar();atualizar()}});
@@ -321,7 +322,25 @@ function palpebra(g,x,y,p){
  g.drawImage(c,x-rx,y-ry);
  /* cílios: linha fina e curva quando o olho fecha */
  if(p>0.6){g.save();g.globalAlpha=(p-0.6)/0.4*0.55;g.strokeStyle='rgb(62,42,34)';g.lineWidth=2;g.lineCap='round';g.beginPath();g.ellipse(x,y-ry+desce-7,rx*0.72,4,0,0.18*Math.PI,0.82*Math.PI);g.stroke();g.restore()}}
-function animar(){if(anim)return;const passo=t=>{const cs=document.querySelectorAll('canvas.aura-cam');if(!cs.length||!naSala()){anim=null;return}cs.forEach(c=>desenhar(c,t));anim=requestAnimationFrame(passo)};anim=requestAnimationFrame(passo)}
+/* ===== vídeos da AURA (prototipo/aura/parada.mp4, falando.mp4 e rindo.mp4): quando existem, ela aparece em vídeo
+   de verdade; parada fica em loop e troca para "falando" (ou "rindo") enquanto ela fala. Sem os vídeos, vale a foto animada. */
+const CLIPES={},TROCA=300;let clipeAtual=null,clipeAntes=null,trocouEm=0;
+function carregarClipes(){if(CLIPES.parada)return;
+ ['parada','falando','rindo'].forEach(n=>{const v=document.createElement('video');v.muted=true;v.loop=true;v.playsInline=true;v.preload='auto';v.setAttribute('playsinline','');
+  CLIPES[n]={v,ok:false};v.addEventListener('loadeddata',()=>{CLIPES[n].ok=true;if(n==='parada')v.play().catch(()=>{})});v.addEventListener('error',()=>{CLIPES[n].ok=false});v.src=`aura/${n}.mp4`})}
+function temVideo(){return !!(CLIPES.parada&&CLIPES.parada.ok)}
+function qualClipe(){if(!falando)return 'parada';if(A.rindo&&CLIPES.rindo&&CLIPES.rindo.ok)return 'rindo';return CLIPES.falando&&CLIPES.falando.ok?'falando':'parada'}
+function cobrir(g,v,W,H,alfa){const vw=v.videoWidth||W,vh=v.videoHeight||H,e=Math.max(W/vw,H/vh);g.globalAlpha=alfa;g.drawImage(v,(W-vw*e)/2,(H-vh*e)/2,vw*e,vh*e);g.globalAlpha=1}
+function desenharVideo(c,t){
+ const g=c.getContext('2d'),W=c.width,H=c.height,n=qualClipe();
+ if(n!==clipeAtual){clipeAntes=clipeAtual;clipeAtual=n;trocouEm=t;const v=CLIPES[n].v;if(n!=='parada'){try{v.currentTime=0}catch(e){}}v.play().catch(()=>{})}
+ const f=Math.min(1,(t-trocouEm)/TROCA);
+ if(clipeAntes&&f<1)cobrir(g,CLIPES[clipeAntes].v,W,H,1);
+ cobrir(g,CLIPES[clipeAtual].v,W,H,clipeAntes?f:1);
+ if(f>=1&&clipeAntes){const v=CLIPES[clipeAntes].v;if(clipeAntes!=='parada')v.pause();clipeAntes=null}}
+function quadro(c,t){if(temVideo())desenharVideo(c,t);else desenhar(c,t)}
+function animar(){if(anim)return;carregarClipes();const passo=t=>{const cs=document.querySelectorAll('canvas.aura-cam');if(!cs.length||!naSala()){anim=null;Object.values(CLIPES).forEach(x=>x.v.pause());clipeAtual=null;return}cs.forEach(c=>quadro(c,t));anim=requestAnimationFrame(passo)};anim=requestAnimationFrame(passo)}
+window.AURA._video=()=>({tem:temVideo(),clipe:clipeAtual,ok:Object.fromEntries(Object.entries(CLIPES).map(([k,x])=>[k,x.ok]))});
 window.AURA.desenharQuadro=(c,t)=>desenhar(c,t);window.AURA._rosto=ROSTO;
 
 function chip(x){const pz=x.st==='concluida'?'concluída':x.pz?'prazo '+x.pz.slice(8,10)+'/'+x.pz.slice(5,7):'sem prazo';
@@ -345,7 +364,7 @@ function atualizar(novo){
  if(!naSala())return;
  /* a AURA aparece como participante: microfone fechado, e aberto só enquanto fala */
  document.querySelectorAll('.tile.ai').forEach(t=>{if(typeof aiTile==='function')t.outerHTML=aiTile()});
- if(A.cam){animar();const t=performance.now();document.querySelectorAll('canvas.aura-cam').forEach(c=>desenhar(c,t))}
+ if(A.cam){animar();const t=performance.now();document.querySelectorAll('canvas.aura-cam').forEach(c=>quadro(c,t))}
  if(typeof sideBar==='function'&&document.querySelector('.vaura'))try{sideBar()}catch(e){}
  const p=document.querySelector('.aipan');
  if(p&&typeof aiPanel==='function'){const y=p.querySelector('.aibody')?p.querySelector('.aibody').scrollTop:0;p.outerHTML=aiPanel();const b=document.querySelector('.aipan .aibody');

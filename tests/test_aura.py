@@ -212,6 +212,33 @@ out=a[a.index('{'--write-media' if nome=='edge' else '-f'}')+1]; open(out,'wb').
     (Path(tmp)/"piper.falha").write_text("1"); await perguntar()
     await ok("sem voz no servidor: usa a voz do navegador", await a.evaluate("__falas.length")==1)
     await ok("servidor: quem saiu da sala não ouve", await c.evaluate("__falas.length")==0 and len(await c.evaluate("__audios"))==4)
+    # ---------- vídeos da AURA: parada (verde), falando (azul) e rindo (vermelho), servidos só neste teste ----------
+    vids={}
+    for nome,cor in [("parada","green"),("falando","blue"),("rindo","red")]:
+      arq=Path(tmp)/f"{nome}.mp4"
+      subprocess.run(["ffmpeg","-v","error","-y","-f","lavfi","-i",f"color=c={cor}:s=320x180:d=2:r=15","-c:v","libvpx-vp9","-pix_fmt","yuv420p",str(arq)],check=True)
+      vids[nome]=arq.read_bytes()
+    ctx=await b.new_context(viewport={"width":1440,"height":900},user_agent="pessoa-V"); v=await ctx.new_page(); ev_=[]; v.on("pageerror",lambda e:ev_.append(str(e)))
+    async def servir(route):
+      nome=route.request.url.rsplit("/",1)[-1][:-4]; await route.fulfill(status=200,body=vids[nome],headers={"Content-Type":"video/mp4"})
+    await v.route("**/aura/*.mp4",servir)
+    await v.add_init_script(MOCK); await v.goto(f"http://127.0.0.1:{SITE_PORT}/index.html"); await v.evaluate("localStorage.clear();sessionStorage.clear()"); await v.reload(); await v.wait_for_timeout(300)
+    await v.click("text=Entrar com a conta de exemplo"); await v.wait_for_timeout(300); await v.click(".vch"); await v.wait_for_timeout(800)
+    await v.evaluate("AURA._cam(true)"); await v.wait_for_timeout(1200)
+    cor="""(()=>{const c=document.querySelector('canvas.aura-cam');const d=c.getContext('2d').getImageData(320,240,1,1).data;return [d[0],d[1],d[2]]})()"""
+    px=await v.evaluate(cor); await ok("vídeo: com os vídeos, ela aparece no vídeo parada", (await v.evaluate("AURA._video()"))["tem"] and px[1]>90 and px[0]<60 and px[2]<60)
+    await v.wait_for_timeout(2200); await v.click(".aura-box button:has-text('Exemplo')")
+    try: await v.wait_for_function("AURA._video().clipe==='falando'",timeout=4000); fal=True
+    except Exception: fal=False
+    await ok("vídeo: troca para o vídeo falando quando ela fala", fal)
+    await v.wait_for_timeout(250); px=await v.evaluate(cor); await ok("vídeo: o quadro mostra o vídeo falando", px[2]>120 and px[1]<80)
+    await v.wait_for_function("AURA._video().clipe==='parada'",timeout=5000); await v.wait_for_timeout(400)
+    px=await v.evaluate(cor); await ok("vídeo: volta para o vídeo parada depois", px[1]>90 and px[2]<60)
+    await v.wait_for_timeout(2200); await v.evaluate("__fala('kkkkkkk')")
+    try: await v.wait_for_function("AURA._video().clipe==='rindo'",timeout=4000); ri=True
+    except Exception: ri=False
+    await ok("vídeo: quando ri junto usa o vídeo rindo", ri)
+    await v.wait_for_timeout(800); await ok("vídeo: sem erros JS", not ev_); ev_ and res.append(str(ev_[:3])); await ctx.close()
     await ok("servidor: sem erros JS", not ea and not ec); (ea or ec) and res.append(str((ea+ec)[:3]))
     # ---------- teste real de transcrição ----------
     pg=await b.new_page(viewport={"width":1440,"height":900}); errs=[]; pg.on("pageerror",lambda e:errs.append(str(e)))
