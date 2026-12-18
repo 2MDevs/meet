@@ -75,27 +75,37 @@ function buscar(q,lista){
   return {x,n:hit.length,peso:hit.length/qs.length}}).filter(r=>r.n>0).sort((a,b)=>b.n-a.n||b.peso-a.peso).map(r=>r.x)}
 
 const atrasada=x=>x.st!=='concluida'&&x.pz&&x.pz<hojeISO();
+/* jeito de falar: simpática e próxima, como uma colega de equipe */
+const um=l=>l[Math.floor(Math.random()*l.length)];
+const nomeP=q=>String(q||'').replace(' (ex.)','');
 function frasePrazo(x){
- if(x.st==='concluida')return `A tarefa “${x.t}” já foi concluída${x.quem?` por ${x.quem}`:''}.`;
- let f=x.pz?`O prazo de “${x.t}” é ${dataFalada(x.pz)}`:`Ainda não foi definido um prazo para “${x.t}”`;
- f+=x.quem?`, com ${x.quem} como responsável.`:`, e a tarefa está sem responsável.`;
- if(atrasada(x))f+=` Ela está atrasada.`;
+ if(x.st==='concluida')return `Boa notícia: “${x.t}” já foi concluída${x.quem?` por ${nomeP(x.quem)}`:''}!`;
+ let f=x.pz?`O prazo de “${x.t}” é dia ${dataFalada(x.pz)}`:`Hmm, ainda não foi definido um prazo para “${x.t}”`;
+ f+=x.quem?`, e quem está cuidando é ${nomeP(x.quem)}.`:`, e a tarefa também está sem responsável.`;
+ if(atrasada(x))f+=` Ela já está atrasada, viu?`;
  return f}
-function fraseResp(x){return x.quem?`${x.quem} é responsável por “${x.t}”${x.pz?`, com prazo em ${dataFalada(x.pz)}`:', ainda sem prazo'}.`:`“${x.t}” ainda está sem responsável${x.pz?`, com prazo em ${dataFalada(x.pz)}`:' e sem prazo'}.`}
-function fraseStatus(x){return `“${x.t}” está ${ST[x.st]||x.st}${x.quem?`, com ${x.quem}`:', sem responsável'}${x.pz?`, prazo em ${dataFalada(x.pz)}`:''}.${atrasada(x)?' Está atrasada.':''}`}
-function origem(x){return x.falou&&x.reuniao?` Isso foi falado por ${x.falou.replace(' (ex.)','')} na reunião ${x.reuniao.replace(' · ',' de ')}.`:x.reuniao?` Saiu da reunião ${x.reuniao}.`:''}
+function fraseResp(x){return x.quem?`Quem está cuidando de “${x.t}” é ${nomeP(x.quem)}${x.pz?`, com prazo para dia ${dataFalada(x.pz)}`:', ainda sem prazo'}.`:`Por enquanto, “${x.t}” está sem responsável${x.pz?`, com prazo para dia ${dataFalada(x.pz)}`:' e sem prazo'}. Alguém quer assumir?`}
+function fraseStatus(x){return `“${x.t}” está ${ST[x.st]||x.st}${x.quem?`, com ${nomeP(x.quem)}`:', ainda sem responsável'}${x.pz?`, e o prazo é dia ${dataFalada(x.pz)}`:''}.${atrasada(x)?' Ela já está atrasada, viu?':''}`}
+function origem(x){return x.falou&&x.reuniao?` Quem falou disso foi ${x.falou.replace(' (ex.)','')}, na reunião ${x.reuniao.replace(' · ',' de ')}.`:x.reuniao?` Isso saiu da reunião ${x.reuniao}.`:''}
 
 /* conversa: como a Alexa, ela cumprimenta de volta, agradece e diz quem é */
 const CUMPR=/\b(oi|ola|bom dia|boa tarde|boa noite|e ai|eai|hey|opa|alo|tudo bem|tudo bom|como vai|como voce esta|beleza)\b/;
+const PIADAS=['Sabe por que a pizza foi ao médico? Porque estava se sentindo muito recheada! Hahaha.','Qual é a pizza preferida do fantasma? A de muçarela… assombrada! Hahaha.','Por que o pizzaiolo é ótimo em reunião? Porque ele sempre fecha a massa… digo, a pauta! Hahaha.','Sabe o que a calabresa disse para a muçarela? Sem você, eu não sou nada! Hahaha.'];
+/* risadas que o reconhecimento de voz costuma escrever */
+const RISO=/(^|\s)(k{3,}|(ha){2,}h?|(rá|ra){2,}|(he){2,}|(hi){2,}|rs(rs)+|risos?|risadas?)(?=\s|[.!?,]|$)/i;
+function risada(t){return RISO.test(N(t).replace(/[.!?,]/g,' '))}
+const RISADAS=['Hahaha!','Hahaha, essa foi boa!','Hehehe, adorei!','Hahaha, vocês são demais!','Hahaha, não aguento vocês!'];
 const SOCIAL=new Set('oi ola bom boa dia tarde noite hey opa alo tudo bem como vai voce esta beleza obrigado obrigada valeu brigado brigada muito'.split(' '));
 const primeiro=n=>String(n||'').replace(/\s*\(.*?\)\s*/g,'').trim().split(/\s+/)[0]||'';
 function saudacao(){let h=new Date().getHours();return h<12?'Bom dia':h<18?'Boa tarde':'Boa noite'}
 function social(q,quem){const s=N(q),nome=primeiro(quem),v=nome?', '+nome:'';
  const resto=tokens(q).filter(w=>!SOCIAL.has(w));
- if(/\b(obrigad|valeu|brigad)/.test(s)&&!resto.length)return {tipo:'obrigado',texto:`De nada${v}! Estou por aqui, é só chamar.`};
- if(/\b(quem (e|eh) voce|o que voce faz|se apresenta|apresente)/.test(s))return {tipo:'quem',texto:'Eu sou a AURA, a inteligência artificial da Hummm!. Acompanho todas as reuniões e leio a transcrição o tempo todo. Posso responder sobre tarefas, prazos, responsáveis e o que foi falado ou decidido. É só dizer “AURA” e perguntar.'};
- if(CUMPR.test(s)){const como=/\b(tudo bem|tudo bom|como vai|como voce esta|beleza)\b/.test(s)?' Tudo ótimo por aqui, obrigada.':'';
-  return resto.length?{tipo:'cumprimento+',prefixo:`${saudacao()}${v}!`}:{tipo:'cumprimento',texto:`${saudacao()}${v}!${como} Estou acompanhando a reunião. Se precisar de alguma coisa, é só me chamar.`}}
+ if(/\b(obrigad|valeu|brigad)/.test(s)&&!resto.length)return {tipo:'obrigado',texto:`Imagina${v}! Sempre que precisar, estou por aqui.`};
+ if(/\b(piada|me faz rir|me faca rir|algo engracado|anima a gente|anima o pessoal)/.test(s))return {tipo:'piada',texto:um(PIADAS)};
+ if(/\b(boa aura|muito bem|arrasou|mandou bem|voce e demais|te amo|linda|gostei)\b/.test(s)&&resto.length<=3)return {tipo:'elogio',texto:um([`Ah, obrigada${v}! Assim eu fico sem graça.`,`Que fofo${v}, obrigada! Adoro trabalhar com vocês.`])};
+ if(/\b(quem (e|eh) voce|o que voce faz|se apresenta|apresente)/.test(s))return {tipo:'quem',texto:'Eu sou a AURA, a assistente de inteligência artificial da Hummm!. Participo de todas as reuniões, ouço tudo e anoto o que vocês combinam. Pode me perguntar sobre tarefas, prazos, responsáveis ou o que foi decidido. É só me chamar pelo nome!'};
+ if(CUMPR.test(s)){const como=/\b(tudo bem|tudo bom|como vai|como voce esta|beleza)\b/.test(s)?' Tudo ótimo por aqui, e com você?':' Que bom ouvir você!';
+  return resto.length?{tipo:'cumprimento+',prefixo:`${saudacao()}${v}!`}:{tipo:'cumprimento',texto:`${saudacao()}${v}!${como} Estou aqui acompanhando a reunião com vocês. Se precisar de alguma coisa, é só me chamar.`}}
  return null}
 
 /* a transcrição da reunião: o que foi decidido e o que foi falado */
@@ -103,8 +113,8 @@ const DECISAO=/(fica decidido|ficou decidido|decidimos|esta decidido|ficou combi
 function sobreTranscricao(q,linhas){const s=N(q);
  const falas=(linhas||[]).filter(l=>l&&l.txt&&!l.aura&&!chamou(l.txt));
  if(/\b(decidi|decisao|decisoes|combinad)/.test(s)){const d=falas.filter(l=>DECISAO.test(N(l.txt)));
-  if(!d.length)return {texto:'Ainda não ouvi nenhuma decisão nesta reunião.',refs:[]};
-  const u=d.slice(-2);return {texto:(u.length>1?'As últimas decisões foram: ':'Ficou decidido: ')+u.map(l=>`${limparFala(l.txt).replace(/^\w/,c=>c.toLowerCase())}, dito por ${primeiro(l.quem)}`).join('; ')+'.',refs:[]}}
+  if(!d.length)return {texto:'Ainda não ouvi nenhuma decisão nesta reunião. Quando decidirem alguma coisa, eu anoto, pode deixar!',refs:[]};
+  const u=d.slice(-2);return {texto:(u.length>1?'As últimas decisões foram: ':'Ficou decidido que ')+u.map(l=>`${limparFala(l.txt).replace(/^\w/,c=>c.toLowerCase())}, segundo ${primeiro(l.quem)}`).join('; ')+'.',refs:[]}}
  if(/\b(resum|o que (foi|a gente|nos|voces|eles) (falou|falamos|falaram|disse|disseram|conversou|conversamos)|sobre o que|ultima fala|o que (.+) (disse|falou))/.test(s)){
   const m=s.match(/o que (?:o |a )?(\w+) (?:disse|falou)/);
   if(m&&!['foi','a','nos','voces','eles','gente'].includes(m[1])){const l=[...falas].reverse().find(x=>N(x.quem).includes(m[1]));
@@ -127,12 +137,12 @@ function responder(txt,opts){
 function responderPergunta(q,opts){
  const tr=sobreTranscricao(q,opts.transcricao);if(tr)return {pergunta:q,...tr};
  if(opts.convidado)return {pergunta:q,texto:'Convidados não têm acesso às tarefas da empresa. Peça para alguém da equipe perguntar.',refs:[]};
- if(!tokens(q).length&&intencao(q)==='geral')return {pergunta:q,texto:'Oi, estou ouvindo. Pode perguntar sobre uma tarefa, um prazo ou um responsável.',refs:[]};
+ if(!tokens(q).length&&intencao(q)==='geral')return {pergunta:q,texto:'Oi! Estou ouvindo, pode falar.',refs:[]};
  const lista=fontes(opts.extras);const it=intencao(q);
  if(it==='atrasadas'){const l=lista.filter(atrasada);
   return {pergunta:q,refs:l.slice(0,4),texto:l.length?`Há ${l.length} ${l.length===1?'tarefa atrasada':'tarefas atrasadas'}: ${l.slice(0,3).map(x=>`“${x.t}”${x.quem?`, com ${x.quem}`:''}`).join('; ')}.`:'Nenhuma tarefa está atrasada agora.'}}
  const achou=buscar(q,lista);
- if(!achou.length)return {pergunta:q,refs:[],texto:'Não encontrei nenhuma tarefa sobre isso nas reuniões que eu acompanho. Se for algo novo, alguém pode pedir para eu anotar na ata.'};
+ if(!achou.length)return {pergunta:q,refs:[],texto:'Poxa, não encontrei nenhuma tarefa sobre isso nas reuniões. Se for algo novo, posso anotar na ata, é só pedir!'};
  const x=achou[0];
  let texto=(it==='resp'?fraseResp(x):it==='status'?fraseStatus(x):frasePrazo(x))+origem(x);
  const outras=achou.length-1;if(outras>0)texto+=` Encontrei também ${outras===1?'mais uma tarefa relacionada':`mais ${outras} tarefas relacionadas`}, que estão na tela.`;
@@ -142,7 +152,7 @@ function responderPergunta(q,opts){
 /* voz: usa as vozes em português do próprio navegador */
 let falando=false,timer=null;
 function voz(){const vs=window.speechSynthesis?speechSynthesis.getVoices():[];return vs.find(v=>/^pt[-_]BR/i.test(v.lang))||vs.find(v=>/^pt/i.test(v.lang))||null}
-function paraFala(t){return t.replace(/[“”"]/g,'').replace(/\bT-(\d+)/g,'tarefa $1').replace(/\biFood\b/gi,'ái-fud').replace(/\(ex\.\)/g,'').replace(/·/g,',')}
+function paraFala(t){return String(t).replace(/\b(ha){2,}h?\b\.?/gi,'rá rá rá!').replace(/\b(he){2,}h?\b\.?/gi,'rê rê rê!').replace(/\bHmm\b,?/g,'Hum,').replace(/[“”"]/g,'').replace(/\bT-(\d+)/g,'tarefa $1').replace(/\biFood\b/gi,'ái-fud').replace(/\(ex\.\)/g,'').replace(/·/g,',')}
 function falar(texto,cb){cb=cb||{};
  const fim=()=>{if(!falando)return;falando=false;clearTimeout(timer);cb.onFim&&cb.onFim()};
  if(!window.speechSynthesis||typeof SpeechSynthesisUtterance==='undefined'){cb.onInicio&&cb.onInicio();falando=true;setTimeout(fim,0);return false}
@@ -170,7 +180,7 @@ function tocar(ev,cb){cb=cb||{};
  falar(ev.texto,cb)}
 const calarTudo=()=>{if(audioAtual){try{audioAtual.pause()}catch(e){}audioAtual=null}calar()};
 
-window.AURA={chamou,perguntaDe,responder,falar,tocar,publicar,calar:calarTudo,fontes,temServidor,get falando(){return falando},_N:N};
+window.AURA={risada,risadaTexto:()=>um(RISADAS),paraFala,chamou,perguntaDe,responder,falar,tocar,publicar,calar:calarTudo,fontes,temServidor,get falando(){return falando},_N:N};
 
 /* ================= sala do protótipo (index.html) ================= */
 if(!document.getElementById('view')||typeof render!=='function')return;
@@ -192,17 +202,21 @@ function transcricaoSala(){
  return base.concat(log().filter(x=>x.fala).map(x=>({quem:x.quem,txt:x.txt})))}
 async function perguntar(txt,quem){
  const r=responder(txt,{convidado:convidado(),quem:quem||eu(),transcricao:transcricaoSala()});
- const ev={sala:salaAtual(),quem:quem||eu(),pergunta:txt,texto:r.texto,refs:r.refs.map(x=>({id:x.id,t:x.t,quem:x.quem,pz:x.pz,st:x.st,asId:x.asId,ts:x.ts}))};
+ await falarParaSala({sala:salaAtual(),quem:quem||eu(),pergunta:txt,texto:r.texto,refs:r.refs.map(x=>({id:x.id,t:x.t,quem:x.quem,pz:x.pz,st:x.st,asId:x.asId,ts:x.ts}))});return r}
+/* como uma pessoa na sala: quando o pessoal ri, ela ri junto (no máximo uma vez a cada 45 s) */
+function rirJunto(){if(A.estado!=='pronta'||Date.now()-(A.riso||0)<45000)return;A.riso=Date.now();falarParaSala({sala:salaAtual(),quem:eu(),pergunta:'',texto:AURA.risadaTexto(),refs:[],reacao:1})}
+async function falarParaSala(ev){
+ ev.fala=paraFala(ev.texto);
  A.estado='pensando';pausar();atualizar();
  const pub=await publicar(ev);
  const final=pub&&pub.id?pub:{...ev,hora:relogio(),local:1};
  if(pub&&pub.id){vistos.add(pub.id);A.servidor=true;A.voz=pub.voz}else if(temServidor())A.servidor=false;
- receber(final);return r}
+ receber(final)}
 function receber(ev){
  const l=A.logs[ev.sala]||(A.logs[ev.sala]=[]);
  if(ev.tipo==='fala'){l.push({quem:ev.quem||'Alguém',txt:ev.txt,hora:ev.hora||relogio(),fala:1});atualizar(true);return}
- l.push({quem:ev.quem||'Alguém',txt:ev.pergunta,hora:ev.hora||relogio(),pergunta:1});
- l.push({quem:'AURA',txt:ev.texto,hora:ev.hora||relogio(),aura:1,refs:ev.refs||[]});
+ if(ev.pergunta)l.push({quem:ev.quem||'Alguém',txt:ev.pergunta,hora:ev.hora||relogio(),pergunta:1});
+ l.push({quem:'AURA',reacao:!ev.pergunta,txt:ev.texto,hora:ev.hora||relogio(),aura:1,refs:ev.refs||[]});
  if(ev.sala!==salaAtual()||!naSala()){atualizar();return}
  tocar(ev,{onInicio:()=>{A.estado='falando';pausar();atualizar()},onFim:()=>{A.estado='pronta';retomar();atualizar()}});
  atualizar(true)}
@@ -229,7 +243,7 @@ function ligar(){
  if(!SR||A.ouvindo)return;
  const r=new SR();r.lang='pt-BR';r.continuous=true;r.interimResults=true;A.rec=r;A.ouvindo=true;A.negado=false;
  r.onresult=e=>{let inter='';for(let i=e.resultIndex;i<e.results.length;i++){const res=e.results[i],t=res[0].transcript.trim();if(!t)continue;
-   if(res.isFinal){const f=t.charAt(0).toUpperCase()+t.slice(1);if(chamou(t)){if(A.estado==='pronta')perguntar(f,eu())}else registrarFala(f)}else inter+=t+' '}
+   if(res.isFinal){const f=t.charAt(0).toUpperCase()+t.slice(1);if(chamou(t)){if(A.estado==='pronta')perguntar(f,eu())}else{registrarFala(f);if(risada(t))rirJunto()}}else inter+=t+' '}
   A.interim=inter.trim();status()};
  r.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){A.ouvindo=false;A.negado=true;toast2('Libere o microfone no navegador para a AURA ouvir');atualizar()}};
  r.onend=()=>{if(A.rec===r&&A.ouvindo&&A.estado==='pronta')setTimeout(()=>{if(A.rec===r&&A.ouvindo){try{r.start()}catch(e){}}},250)};
@@ -248,14 +262,14 @@ function status(){document.querySelectorAll('.aura-st').forEach(e=>e.textContent
 function quemOuve(){return A.servidor===false||!temServidor()?'Prévia sem servidor: só você ouve. No site no ar, todos da sala ouvem.':'Todos da sala ouvem a resposta'+({gemini:' · voz Gemini',edge:' · voz natural',piper:' · voz Piper'}[A.voz]||'')}
 /* bloco no topo da aba "Agora" do painel da IA */
 function agoraHtml(){
- const l=log(),r=[...l].reverse().find(x=>x.aura),q=r?l[l.indexOf(r)-1]:null;
+ const l=log(),r=[...l].reverse().find(x=>x.aura&&!x.reacao),q=r?l[l.indexOf(r)-1]:null;
  return `<section class="aisec aura-box ${A.estado==='falando'?'fala':''}"><h4><span class="aura-eq"><i></i><i></i><i></i></span>AURA <span class="aura-st" aria-live="polite">${escH(txtStatus())}</span></h4>
   ${r?`<div class="aura-q"><b>${escH(q?q.quem:'')}</b> ${escH(q?q.txt:'')}</div><p class="aura-a">${escH(r.txt)}</p>${r.refs&&r.refs.length?`<div class="aura-refs"><small class="mut">Tarefas usadas na resposta</small>${r.refs.map(chip).join('')}</div>`:''}`
    :`<p class="aura-hint">A AURA ouve a reunião o tempo todo. Chame pelo nome: <i>“Bom dia, AURA!”</i>, <i>“AURA, o que foi decidido?”</i> ou <i>“AURA, qual o prazo definido para entender o motivo do atraso do iFood?”</i></p>`}
   <div class="aibtns">${A.estado==='falando'?'<button class="bt" onclick="AURA._calar()">Parar a fala</button>':''}${A.negado?'<button class="bt pri" onclick="AURA._ouvir()">Permitir microfone</button>':''}<button class="bt gh" onclick="AURA._exemplo()">Exemplo</button></div>
   <small class="mut">${quemOuve()}</small></section>`}
 /* perguntas e respostas da AURA no fim da aba "Transcrição" */
-function transHtml(){return log().map(x=>x.fala?`<li><div class="trm"><b>${escH(x.quem)}</b><span class="hr">${x.hora}</span></div><p>${escH(x.txt)}</p></li>`:x.aura?`<li class="aura-li"><div class="trm"><b class="aura-n">AURA</b><span class="hr">${x.hora}</span><span class="tg aura">respondeu em voz</span></div><p>${escH(x.txt)}</p>${x.refs&&x.refs.length?`<div class="aura-refs">${x.refs.map(chip).join('')}</div>`:''}</li>`
+function transHtml(){return log().map(x=>x.fala?`<li><div class="trm"><b>${escH(x.quem)}</b><span class="hr">${x.hora}</span></div><p>${escH(x.txt)}</p></li>`:x.aura?`<li class="aura-li"><div class="trm"><b class="aura-n">AURA</b><span class="hr">${x.hora}</span><span class="tg aura">${x.reacao?'riu junto':'respondeu em voz'}</span></div><p>${escH(x.txt)}</p>${x.refs&&x.refs.length?`<div class="aura-refs">${x.refs.map(chip).join('')}</div>`:''}</li>`
   :`<li><div class="trm"><b>${escH(x.quem)}</b><span class="hr">${x.hora}</span><span class="tg aq">pergunta à AURA</span></div><p>${escH(x.txt)}</p></li>`).join('')}
 /* redesenha só o painel da IA e o quadro da AURA (sem mexer no resto da tela) */
 function atualizar(novo){
