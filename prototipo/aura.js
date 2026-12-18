@@ -438,7 +438,7 @@ const css=document.createElement('style');css.textContent=`
 .tile.ai .aura-videos{position:absolute;inset:0;z-index:1}
 .tile.ai .tname{z-index:2}
 .tile.ai .aura-videos.sem-video{display:none}
-.tile.ai video.aura-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .45s ease}
+.tile.ai video.aura-video{display:block;transform:none;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .45s ease}
 .tile.ai video.aura-video.ativa{opacity:1}
 .tile.ai.cam{background:#2a2420}
 .aura-mfoto{display:flex;justify-content:center;margin:4px 0 8px}.aura-mfoto img{width:120px;height:120px;object-fit:cover;object-position:50% 25%;border-radius:50%}
