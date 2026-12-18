@@ -74,6 +74,10 @@ h1{font-size:22px;margin:4px 0 0;letter-spacing:-.01em}
 .line p{margin:1px 0 0;font-size:14px;line-height:1.45;outline:none;border-radius:6px}
 .line p:focus{background:#FFF7ED}
 .line.int p{color:var(--ink3);font-style:italic}
+.line.aura{background:#FFF7ED;border-radius:10px;padding:8px 8px 8px 0;border-bottom:0;margin:4px 0}
+.line.aura b{color:#C2410C}
+.arefs{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.arefs small{width:100%;font-size:11px;color:var(--ink3)}
+.aref{display:flex;flex-direction:column;background:#fff;border:1px solid #FED7AA;border-radius:10px;padding:6px 8px;font-size:12px;max-width:100%}.aref em{font-style:normal;font-size:11px;color:var(--ink3)}
 .line .hl{background:#FFEDD5;border-radius:4px;padding:0 2px}
 .empty{color:var(--ink3);font-size:14px;text-align:center;padding:30px 10px;line-height:1.5}
 .pfoot{border-top:1px solid var(--line);padding:10px 12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
@@ -146,6 +150,7 @@ h3{font-size:13px;margin:14px 0 4px;color:var(--ink2)}
 </section>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+<script src="aura.js"></script>
 <script>
 const $=s=>document.querySelector(s);
 const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -194,15 +199,24 @@ function iniciarRec(){
  const r=new SR();r.lang=S.lang;r.continuous=true;r.interimResults=true;r.maxAlternatives=1;S.rec=r;
  r.onstart=()=>{S.ouvindo=true;status('ouvindo e transcrevendo')};
  r.onresult=e=>{let inter='';for(let i=e.resultIndex;i<e.results.length;i++){const res=e.results[i],txt=res[0].transcript.trim();if(!txt)continue;
-   if(res.isFinal){S.linhas.push({t:Date.now()-S.inicio,quem:S.falante,txt:cap(txt),conf:res[0].confidence||null});salvar()}else inter+=txt+' '}
+   if(res.isFinal){const ch=window.AURA&&AURA.chamou(txt);S.linhas.push({t:Date.now()-S.inicio,quem:S.falante,txt:cap(txt),conf:res[0].confidence||null,...(ch?{pergunta:1}:{})});salvar();if(ch&&!S.auraFalando)perguntarAura(txt)}else inter+=txt+' '}
   S.interim=inter.trim();if(S.tab==='tr')pintarTr();};
  r.onerror=e=>{if(e.error==='no-speech'||e.error==='aborted')return;S.erros++;salvar();
   if(e.error==='not-allowed'||e.error==='service-not-allowed'){status('sem permissão para o microfone');toast('Libere o microfone para o navegador e recarregue a página');S.mic=false;ui()}
   else if(e.error==='network'){status('sem internet: a transcrição precisa de conexão');toast('A transcrição precisa de internet')}
   else status('erro: '+e.error)};
- r.onend=()=>{S.ouvindo=false;if(!S.encerrada&&S.mic){S.reinicios++;setTimeout(()=>{try{r.start()}catch(e){}},250)}else status(S.encerrada?'reunião encerrada':'microfone desligado')};
+ r.onend=()=>{S.ouvindo=false;if(S.auraFalando){status('AURA respondendo…');return}if(!S.encerrada&&S.mic){S.reinicios++;setTimeout(()=>{try{r.start()}catch(e){}},250)}else status(S.encerrada?'reunião encerrada':'microfone desligado')};
  try{r.start()}catch(e){}
 }
+/* ---------- AURA: quem fala "AURA" na reunião recebe a resposta em voz, e ela entra na transcrição ---------- */
+function tarefasDaReuniao(){return extrair().filter(x=>x.tipo==='Tarefa').map(x=>({id:'Esta reunião',t:x.titulo,desc:x.desc,quem:x.quem||'',pz:x.prazo||'',st:'afazer',asId:'',assunto:'',ts:mmss(x.ts),falou:'',reuniao:''}))}
+function perguntarAura(txt){
+ const r=AURA.responder(txt,{extras:tarefasDaReuniao()});
+ S.linhas.push({t:Date.now()-S.inicio,quem:'AURA',txt:r.texto,aura:1,refs:r.refs.map(x=>({id:x.id,t:x.t,quem:x.quem,pz:x.pz,st:x.st,ts:x.ts,reuniao:x.reuniao}))});salvar();
+ /* enquanto ela fala o microfone não transcreve, para ela não ouvir a própria voz */
+ S.auraFalando=true;try{S.rec&&S.rec.stop()}catch(e){}
+ AURA.falar(r.texto,{onInicio:()=>status('AURA respondendo…'),onFim:()=>{S.auraFalando=false;if(!S.encerrada&&S.mic){try{S.rec.start()}catch(e){}status('ouvindo e transcrevendo')}}});
+ if(S.tab==='tr')pintarTr();return r}
 const cap=t=>t.charAt(0).toUpperCase()+t.slice(1)+(/[.!?]$/.test(t)?'':'.');
 function status(t){$('#aistatus').textContent=t;$('#orb').classList.toggle('idle',!(S.mic&&!S.encerrada&&t.startsWith('ouvindo')))}
 
@@ -226,8 +240,8 @@ function pintar(){document.querySelectorAll('.tabs button').forEach(b=>b.classLi
 const palavras=()=>S.linhas.reduce((n,l)=>n+l.txt.split(/\s+/).filter(Boolean).length,0);
 function pintarTr(){
  const b=$('#pbody'),fim=b.scrollHeight-b.scrollTop-b.clientHeight<40;
- b.innerHTML=(S.linhas.length||S.interim?S.linhas.map((l,i)=>`<div class="line"><code>${mmss(l.t)}</code><div><b>${esc(l.quem)}</b><p contenteditable="true" spellcheck="false" data-i="${i}" title="Clique para corrigir">${marcar(esc(l.txt))}</p></div></div>`).join('')+(S.interim?`<div class="line int"><code>${mmss(Date.now()-S.inicio)}</code><div><b>${esc(S.falante)}</b><p>${esc(S.interim)}…</p></div></div>`:'')
-  :`<div class="empty">${SR?'Fale normalmente. O texto aparece aqui em poucos segundos.<br><br>Experimente: <i>“Fica decidido que a campanha começa segunda. Carla, você prepara as artes até sexta.”</i>':'Este navegador não transcreve. Abra no Chrome ou no Edge.'}</div>`);
+ b.innerHTML=(S.linhas.length||S.interim?S.linhas.map((l,i)=>l.aura?`<div class="line aura"><code>${mmss(l.t)}</code><div><b>AURA · respondeu em voz</b><p>${esc(l.txt)}</p>${l.refs&&l.refs.length?`<div class="arefs"><small>Tarefas usadas na resposta</small>${l.refs.map(x=>`<span class="aref"><b>${esc(x.id)} · ${esc(x.t)}</b><em>${esc(x.quem||'sem responsável')} · ${x.st==='concluida'?'concluída':x.pz?'prazo '+br(x.pz):'sem prazo'}${x.ts?' · '+esc(x.ts):''}</em></span>`).join('')}</div>`:''}</div></div>`:`<div class="line"><code>${mmss(l.t)}</code><div><b>${esc(l.quem)}</b><p contenteditable="true" spellcheck="false" data-i="${i}" title="Clique para corrigir">${marcar(esc(l.txt))}</p></div></div>`).join('')+(S.interim?`<div class="line int"><code>${mmss(Date.now()-S.inicio)}</code><div><b>${esc(S.falante)}</b><p>${esc(S.interim)}…</p></div></div>`:'')
+  :`<div class="empty">${SR?'Fale normalmente. O texto aparece aqui em poucos segundos.<br><br>Experimente: <i>“Fica decidido que a campanha começa segunda. Carla, você prepara as artes até sexta.”</i><br><br>Para perguntar à IA, diga o nome dela: <i>“AURA, qual o prazo definido para entender o motivo do atraso do iFood?”</i> Ela responde em voz alta.':'Este navegador não transcreve. Abra no Chrome ou no Edge.'}</div>`);
  b.querySelectorAll('p[data-i]').forEach(p=>p.onblur=()=>{const i=+p.dataset.i;const t=p.innerText.trim();if(t&&t!==S.linhas[i].txt){S.linhas[i].txt=t;S.linhas[i].editada=1;salvar();toast('Trecho corrigido')}});
  if(fim)b.scrollTop=b.scrollHeight;
  $('#pfoot').innerHTML=`<span class="stats">${S.linhas.length} trechos · ${palavras()} palavras${S.reinicios?` · reconectou ${S.reinicios}x`:''}</span><button class="btng" id="cp">${ic('copy')}Copiar</button><button class="btng" id="dl">${ic('down')}Baixar</button>`;
@@ -264,7 +278,7 @@ const cap0=t=>t.charAt(0).toUpperCase()+t.slice(1);
 function limpar(t){return t.replace(/^(então|entao|aí|ai|bom|tá|ok|olha)[,]?\s+/i,'').replace(/\b(esse|essa|isso|nesse|nessa)\s+(esse|essa|isso|nesse|nessa)\b/gi,'$2').replace(/\s+no máximo\s+/i,' ').replace(/\s*(até|ate)\s+(o\s+)?(dia\s+\d{1,2}(\/\d{1,2})?|segunda|terça|quarta|quinta|sexta|sábado|domingo|amanhã|o fim d[oa] (mês|semana))[.]?/i,'').replace(/\s{2,}/g,' ').trim().replace(/[,;]$/,'')}
 function extrair(){
  const it=[];
- S.linhas.forEach((l,i)=>{const low=l.txt.toLowerCase();
+ S.linhas.forEach((l,i)=>{if(l.aura||l.pergunta)return;const low=l.txt.toLowerCase();
   if(/fica decidido|decidimos|ficou decidido|ficou combinado|está decidido|vamos seguir com|aprovad/.test(low)){it.push({tipo:'Decisão',txt:l.txt,ts:l.t,st:null});return}
   const prazo=dataDoPrazo(l.txt);
   if(!(prazo||/\b(vou|vamos fazer|vamos focar|você (fica|faz|prepara|vê|manda|envia|cuida)|fica com|responsável|precisa(mos)?|tem que|temos que)\b/.test(low)))return;
