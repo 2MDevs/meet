@@ -195,7 +195,7 @@ function chip(x){const pz=x.st==='concluida'?'concluída':x.pz?'prazo '+x.pz.sli
  return `<span class="aura-rw"><button class="aura-ref" ${x.asId?`onclick="AURA._abrir('${escH(x.asId)}')"`:''} title="Abrir o assunto da tarefa"><b>${escH(x.id)}</b><span>${escH(x.t)}</span><small>${escH(x.quem||'sem responsável')} · ${pz}</small></button>${x.ts&&/^\d\d:\d\d:\d\d$/.test(x.ts)&&typeof trecho==='function'?`<button class="lnk" onclick="trecho('${escH(x.ts)}')">${escH(x.ts)}</button>`:''}</span>`}
 function txtStatus(){return A.estado==='falando'?'falando para todos da sala…':A.estado==='pensando'?'procurando nas tarefas…':A.ouvindo?(A.interim?'ouvindo: “'+A.interim+'”':'ouvindo · diga “AURA” e pergunte'):'microfone da AURA desligado'}
 function status(){document.querySelectorAll('.aura-st').forEach(e=>e.textContent=txtStatus())}
-function quemOuve(){return A.servidor===false||!temServidor()?'Prévia sem servidor: só você ouve. No site no ar, todos da sala ouvem.':A.voz==='gemini'?'Todos da sala ouvem a resposta · voz Gemini':'Todos da sala ouvem a resposta'}
+function quemOuve(){return A.servidor===false||!temServidor()?'Prévia sem servidor: só você ouve. No site no ar, todos da sala ouvem.':'Todos da sala ouvem a resposta'+({gemini:' · voz Gemini',edge:' · voz natural',piper:' · voz Piper'}[A.voz]||'')}
 /* bloco no topo da aba "Agora" do painel da IA */
 function agoraHtml(){
  const l=log(),r=[...l].reverse().find(x=>x.aura),q=r?l[l.indexOf(r)-1]:null;

@@ -57,15 +57,19 @@ O instalador:
 - emite o HTTPS;
 - liga a atualização automática.
 
-## Voz profissional da AURA (Gemini)
+## Voz da AURA
 
-A voz é gerada no servidor pelo Gemini (texto para fala) e tocada para todos da sala. A chave fica só na VPS, nunca no navegador. Para ligar, rode na VPS:
+A voz é gerada no servidor e tocada para todos da sala. Por padrão é **grátis e sem chave**:
 
-```bash
-sudo mkdir -p /etc/meet && echo 'GEMINI_API_KEY=sua-chave-aqui' | sudo tee /etc/meet/aura.env >/dev/null && sudo chmod 600 /etc/meet/aura.env
-```
+1. **edge-tts** (voz principal): vozes neurais do Microsoft Edge, naturais, em português do Brasil (`pt-BR-FranciscaNeural`). Precisa de internet na VPS.
+2. **Piper** (reserva): voz que roda na própria VPS, sem internet (`pt_BR-faber-medium`). Entra se o edge-tts falhar.
+3. Se nenhuma das duas funcionar, cada navegador usa a voz do próprio sistema.
 
-Não precisa reiniciar nada. Opcional, no mesmo arquivo: `GEMINI_TTS_VOZ=Kore` (outra voz do Gemini) e `GEMINI_TTS_MODEL=gemini-3.8-flash-tts`. Sem a chave, todos da sala continuam ouvindo a AURA, com a voz do próprio navegador.
+As duas são instaladas sozinhas: o `atualizar.sh` roda `deploy/instalar-voz.sh` uma vez (o registro fica em `/var/lib/meet/voz-instalacao.log`). Para instalar na hora: `sudo bash /opt/meet/deploy/instalar-voz.sh`.
+
+Para trocar a voz, crie `/etc/meet/aura.env` com, por exemplo, `EDGE_VOZ=pt-BR-AntonioNeural` (voz masculina). Não precisa reiniciar nada.
+
+Opcional e pago: com `GEMINI_API_KEY=sua-chave` no mesmo arquivo, a AURA usa a voz do Gemini primeiro (`GEMINI_TTS_VOZ=Kore`).
 
 ## Atualização automática
 

@@ -4,14 +4,18 @@ GET  /api/versao                 -> estado da atualização (versao.json)
 POST /api/atualizar              -> verifica o GitHub agora e atualiza se houver novidade
 POST /api/aura/falar             -> a AURA respondeu: gera a voz (Gemini TTS) e avisa todos da sala
 GET  /api/aura/eventos?sala=X&desde=N -> respostas da AURA na sala depois do número N
-GET  /api/aura/audio/<id>.wav    -> o áudio de uma resposta
+GET  /api/aura/audio/<id>.mp3|wav -> o áudio de uma resposta
 Escuta só em 127.0.0.1; o nginx repassa /api/ para cá.
 
-Voz profissional: crie /etc/meet/aura.env com a linha GEMINI_API_KEY=sua-chave
-(opcional: GEMINI_TTS_MODEL=..., GEMINI_TTS_VOZ=...). Sem a chave, cada navegador
-usa a voz do próprio sistema, e todos da sala continuam ouvindo a resposta.
+Voz da AURA, na ordem (a primeira que funcionar):
+ 1. Gemini, só se houver GEMINI_API_KEY em /etc/meet/aura.env (pago);
+ 2. edge-tts: vozes neurais do Microsoft Edge, grátis e sem chave (pt-BR-FranciscaNeural);
+ 3. Piper: voz que roda na própria VPS, grátis e sem internet (pt_BR-faber-medium).
+O edge-tts e o Piper são instalados sozinhos pelo deploy/instalar-voz.sh (o atualizar.sh chama).
+Se nenhuma funcionar, cada navegador usa a voz do próprio sistema, e todos da sala continuam ouvindo.
+Opcional em /etc/meet/aura.env: EDGE_VOZ=pt-BR-AntonioNeural, PIPER_VOZ=..., GEMINI_TTS_VOZ=..., GEMINI_TTS_MODEL=...
 """
-import base64, hashlib, json, os, re, struct, subprocess, threading, time, urllib.request
+import base64, hashlib, json, os, re, struct, subprocess, tempfile, threading, time, urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, parse_qs
 
@@ -21,6 +25,8 @@ SCRIPT = os.environ.get("UPDATE_SCRIPT", "/opt/meet/deploy/atualizar.sh")
 PORT = int(os.environ.get("PORT", "8787"))
 ENV_FILE = os.environ.get("AURA_ENV", "/etc/meet/aura.env")
 AUDIO_DIR = STATE_DIR + "/aura"
+VENV = os.environ.get("AURA_VENV", STATE_DIR + "/venv")
+PIPER_DIR = STATE_DIR + "/piper"
 INTERVALO = 20  # segundos mínimos entre dois "Verificar agora"
 trava, ultimo = threading.Lock(), [0.0]
 
@@ -34,7 +40,9 @@ def config():
     """Lê a chave a cada uso: dá para colocar ou trocar a chave sem reiniciar nada."""
     c = {"GEMINI_API_KEY": os.environ.get("GEMINI_API_KEY", ""),
          "GEMINI_TTS_MODEL": os.environ.get("GEMINI_TTS_MODEL", "gemini-3.8-flash-tts"),
-         "GEMINI_TTS_VOZ": os.environ.get("GEMINI_TTS_VOZ", "Kore")}
+         "GEMINI_TTS_VOZ": os.environ.get("GEMINI_TTS_VOZ", "Kore"),
+         "EDGE_VOZ": os.environ.get("EDGE_VOZ", "pt-BR-FranciscaNeural"),
+         "PIPER_VOZ": os.environ.get("PIPER_VOZ", "pt_BR-faber-medium")}
     try:
         for linha in open(ENV_FILE, encoding="utf-8"):
             m = re.match(r"\s*([A-Z_]+)\s*=\s*['\"]?(.*?)['\"]?\s*$", linha)
@@ -47,9 +55,8 @@ def wav(pcm, taxa=24000):
     return (b"RIFF" + struct.pack("<I", 36 + len(pcm)) + b"WAVEfmt " + struct.pack("<IHHIIHH", 16, 1, 1, taxa, taxa * 2, 2, 16)
             + b"data" + struct.pack("<I", len(pcm)) + pcm)
 
-def gerar_voz(texto):
-    """Devolve os bytes do WAV com a voz da AURA, ou None se não houver chave ou der erro."""
-    c = config()
+def voz_gemini(texto, c):
+    """Devolve os bytes do WAV com a voz do Gemini, ou None se não houver chave ou der erro."""
     if not c["GEMINI_API_KEY"]: return None, "sem chave"
     corpo = {"contents": [{"role": "user", "parts": [{"text": texto,
                "speech_metadata": {"style": "assistente corporativa, voz calma, clara e profissional, português do Brasil"}}]}],
@@ -69,6 +76,48 @@ def gerar_voz(texto):
     except Exception as e:
         return None, str(e)[:200]
 
+def rodar(cmd, saida, timeout):
+    """Roda um programa de voz que grava o áudio em `saida`; devolve os bytes ou None."""
+    try:
+        r = subprocess.run(cmd, capture_output=True, timeout=timeout)
+        if r.returncode == 0 and os.path.exists(saida) and os.path.getsize(saida) > 1000:
+            with open(saida, "rb") as f: return f.read(), None
+        return None, (r.stderr or b"").decode("utf-8", "replace")[-200:] or "sem áudio"
+    except Exception as e:
+        return None, str(e)[:200]
+    finally:
+        try: os.remove(saida)
+        except OSError: pass
+
+def voz_edge(texto, c):
+    exe = VENV + "/bin/edge-tts"
+    if not os.path.exists(exe): return None, "edge-tts não instalado"
+    saida = tempfile.mktemp(suffix=".mp3")
+    return rodar([exe, "--voice", c["EDGE_VOZ"], "--rate=+5%", "--text", texto, "--write-media", saida], saida, 25)
+
+def voz_piper(texto, c):
+    py = VENV + "/bin/python"
+    if not os.path.exists(py) or not os.path.exists(f"{PIPER_DIR}/{c['PIPER_VOZ']}.onnx"): return None, "Piper não instalado"
+    saida = tempfile.mktemp(suffix=".wav")
+    return rodar([py, "-m", "piper_tts", "-m", c["PIPER_VOZ"], "--data-dir", PIPER_DIR, "-f", saida, "--", texto], saida, 40)
+
+def motores(c):
+    """Quais vozes estão prontas, na ordem em que a AURA tenta."""
+    m = []
+    if c["GEMINI_API_KEY"]: m.append(("gemini", voz_gemini, "wav"))
+    if os.path.exists(VENV + "/bin/edge-tts"): m.append(("edge", voz_edge, "mp3"))
+    if os.path.exists(f"{PIPER_DIR}/{c['PIPER_VOZ']}.onnx"): m.append(("piper", voz_piper, "wav"))
+    return m
+
+def gerar_voz(texto):
+    """Tenta cada voz na ordem; devolve (bytes, extensão, motor, erros)."""
+    erros = []
+    for nome, f, ext in motores(config()):
+        audio, erro = f(texto, config())
+        if audio: return audio, ext, nome, erros
+        erros.append(f"{nome}: {erro}")
+    return None, None, "navegador", erros
+
 eventos, aura_trava, aura_seq = {}, threading.Lock(), [int(time.time() * 1000) % 10**9]
 limite_ip = {}
 MAX_SALA, MAX_AUDIOS = 40, 60
@@ -87,20 +136,20 @@ def publicar(d, ip):
     with aura_trava:
         if agora - limite_ip.get(ip, 0) < 2: return 429, {"erro": "aguarde um instante"}
         limite_ip[ip] = agora
-    audio, erro_voz = gerar_voz(texto)
+    audio, ext, motor, erros = gerar_voz(texto)
     refs = d.get("refs") if isinstance(d.get("refs"), list) else []
     ev = {"sala": sala, "quem": str(d.get("quem", ""))[:60], "pergunta": str(d.get("pergunta", ""))[:400], "texto": texto,
           "refs": [{k: str(r.get(k, ""))[:120] for k in ("id", "t", "quem", "pz", "st", "asId", "ts")} for r in refs[:4] if isinstance(r, dict)],
-          "hora": time.strftime("%H:%M", time.localtime(agora)), "audio": None, "voz": "gemini" if audio else "navegador"}
+          "hora": time.strftime("%H:%M", time.localtime(agora)), "audio": None, "voz": motor}
     with aura_trava:
         aura_seq[0] += 1; ev["id"] = aura_seq[0]
         if audio:
             os.makedirs(AUDIO_DIR, exist_ok=True)
-            with open(f"{AUDIO_DIR}/{ev['id']}.wav", "wb") as f: f.write(audio)
-            ev["audio"] = f"api/aura/audio/{ev['id']}.wav"
+            with open(f"{AUDIO_DIR}/{ev['id']}.{ext}", "wb") as f: f.write(audio)
+            ev["audio"] = f"api/aura/audio/{ev['id']}.{ext}"
         lst = eventos.setdefault(sala, []); lst.append(ev); del lst[:-MAX_SALA]
     if audio: limpar_audios()
-    return 200, {**ev, **({"erro_voz": erro_voz} if erro_voz and erro_voz != "sem chave" else {})}
+    return 200, {**ev, **({"erros_voz": erros} if erros else {})}
 
 class H(BaseHTTPRequestHandler):
     def _json(self, code, dados):
@@ -117,14 +166,16 @@ class H(BaseHTTPRequestHandler):
             sala = (q.get("sala") or [""])[0]; desde = (q.get("desde") or [""])[0]
             with aura_trava:
                 lst = list(eventos.get(sala, [])); ult = aura_seq[0]
-            if not desde.isdigit(): return self._json(200, {"ultimo": ult, "eventos": [], "voz": "gemini" if config()["GEMINI_API_KEY"] else "navegador"})
+            if not desde.isdigit():
+                m = motores(config())
+                return self._json(200, {"ultimo": ult, "eventos": [], "voz": m[0][0] if m else "navegador"})
             return self._json(200, {"ultimo": ult, "eventos": [e for e in lst if e["id"] > int(desde)]})
-        m = re.fullmatch(r"/api/aura/audio/(\d+)\.wav", u.path)
+        m = re.fullmatch(r"/api/aura/audio/(\d+)\.(wav|mp3)", u.path)
         if m:
             try:
-                with open(f"{AUDIO_DIR}/{m.group(1)}.wav", "rb") as f: corpo = f.read()
+                with open(f"{AUDIO_DIR}/{m.group(1)}.{m.group(2)}", "rb") as f: corpo = f.read()
             except OSError: return self._json(404, {"erro": "áudio não encontrado"})
-            self.send_response(200); self.send_header("Content-Type", "audio/wav")
+            self.send_response(200); self.send_header("Content-Type", "audio/mpeg" if m.group(2) == "mp3" else "audio/wav")
             self.send_header("Cache-Control", "public, max-age=3600"); self.send_header("Content-Length", str(len(corpo)))
             self.end_headers(); self.wfile.write(corpo); return
         self._json(404, {"erro": "não encontrado"})

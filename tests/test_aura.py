@@ -52,6 +52,17 @@ async def sala(b,ua):
 
 async def m():
   tmp=tempfile.mkdtemp(); env_arq=Path(tmp)/"aura.env"; env_arq.write_text("GEMINI_API_KEY=chave-de-teste\nGEMINI_TTS_VOZ=Kore\n")
+  # edge-tts e Piper falsos (o de verdade precisa de internet): gravam um áudio e anotam o pedido
+  venv=Path(tmp)/"venv"; (venv/"bin").mkdir(parents=True); (Path(tmp)/"piper").mkdir()
+  falso=lambda nome,ext: f"""#!/usr/bin/env python3
+import sys,os
+a=sys.argv; open(os.path.join('{tmp}','{nome}.log'),'a').write(' '.join(a[1:])+'\\n')
+if os.path.exists(os.path.join('{tmp}','{nome}.falha')): sys.exit(1)
+out=a[a.index('{'--write-media' if nome=='edge' else '-f'}')+1]; open(out,'wb').write(b'{'ID3' if ext=='mp3' else 'RIFF'}'+b'0'*3000)
+"""
+  (venv/"bin"/"edge-tts").write_text(falso("edge","mp3")); (venv/"bin"/"python").write_text(falso("piper","wav"))
+  for f in ("edge-tts","python"): os.chmod(venv/"bin"/f,0o755)
+  (Path(tmp)/"piper"/"pt_BR-faber-medium.onnx").write_text("x")
   api=subprocess.Popen([sys.executable,str(RAIZ/"deploy"/"meet-api.py")],env={**os.environ,"PORT":str(API_PORT),"STATE_DIR":tmp,"AURA_ENV":str(env_arq),"GEMINI_BASE":f"http://127.0.0.1:{GEM_PORT}"})
   for srv,porta in [(Gem,GEM_PORT),(Site,SITE_PORT)]:
     h=ThreadingHTTPServer(("127.0.0.1",porta),srv); threading.Thread(target=h.serve_forever,daemon=True).start()
@@ -111,12 +122,23 @@ async def m():
     await ok("servidor: não usou a voz do navegador", await a.evaluate("__falas.length")==0 and await c.evaluate("__falas.length")==0)
     r=urllib.request.urlopen(f"http://127.0.0.1:{SITE_PORT}/{au_a[0]}"); wav=r.read(); await ok("servidor: áudio WAV válido", wav[:4]==b"RIFF" and r.headers["Content-Type"]=="audio/wav")
     await c.screenshot(path=str(OUT/"aura-servidor-outra-pessoa.png"))
-    # quem saiu da sala não ouve mais
+    async def perguntar():
+      await a.wait_for_timeout(2300); await a.click(".aura-box button:has-text('Exemplo')"); await a.wait_for_timeout(2500)
+    # sem chave do Gemini: voz grátis do edge-tts (Francisca), para todos
+    env_arq.write_text(""); await perguntar()
+    au_a=await a.evaluate("__audios"); au_c=await c.evaluate("__audios")
+    await ok("grátis: sem chave usa o edge-tts para todos", len(au_a)==2 and au_a[1].endswith(".mp3") and au_c==au_a)
+    await ok("grátis: voz Francisca em português", "pt-BR-FranciscaNeural" in (Path(tmp)/"edge.log").read_text())
+    r=urllib.request.urlopen(f"http://127.0.0.1:{SITE_PORT}/{au_a[1]}"); await ok("grátis: serve o MP3", r.headers["Content-Type"]=="audio/mpeg" and r.read()[:3]==b"ID3")
+    await ok("grátis: avisa que é voz natural", "voz natural" in await a.inner_text(".aura-box"))
+    # edge-tts fora do ar: o Piper (na própria VPS) assume
+    (Path(tmp)/"edge.falha").write_text("1"); await perguntar()
+    au_a=await a.evaluate("__audios"); await ok("reserva: se o edge-tts falha, usa o Piper", len(au_a)==3 and au_a[2].endswith(".wav") and "pt_BR-faber-medium" in (Path(tmp)/"piper.log").read_text())
+    # quem saiu da sala não ouve mais; sem nenhuma voz no servidor, usa a do navegador
     await c.click(".cc.end"); await c.wait_for_timeout(300)
-    env_arq.write_text("")  # sem chave: todos ouvem com a voz do navegador
-    await a.wait_for_timeout(2300); await a.click(".aura-box button:has-text('Exemplo')"); await a.wait_for_timeout(2000)
-    await ok("servidor sem chave: usa a voz do navegador", await a.evaluate("__falas.length")==1)
-    await ok("servidor: quem saiu da sala não ouve", await c.evaluate("__falas.length")==0 and len(await c.evaluate("__audios"))==1)
+    (Path(tmp)/"piper.falha").write_text("1"); await perguntar()
+    await ok("sem voz no servidor: usa a voz do navegador", await a.evaluate("__falas.length")==1)
+    await ok("servidor: quem saiu da sala não ouve", await c.evaluate("__falas.length")==0 and len(await c.evaluate("__audios"))==3)
     await ok("servidor: sem erros JS", not ea and not ec); (ea or ec) and res.append(str((ea+ec)[:3]))
     # ---------- teste real de transcrição ----------
     pg=await b.new_page(viewport={"width":1440,"height":900}); errs=[]; pg.on("pageerror",lambda e:errs.append(str(e)))
