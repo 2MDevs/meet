@@ -13,6 +13,7 @@ A IA participa de todas as reuniões, transcreve o que é falado, separa os assu
 | `prototipo/index.html` | Protótipo navegável (v0.7). Abra direto no navegador, sem instalar nada. |
 | `prototipo/teste-transcricao.html` | Teste real da sala: câmera, microfone e transcrição ao vivo, com rascunho de ata. |
 | `prototipo/aura.js` | AURA, a IA que responde por voz quando alguém fala o nome dela na reunião. Usada pela sala e pelo teste de transcrição. |
+| `prototipo/aura/videos/` | Clipes mudos da câmera da AURA (ouvindo, pensando, falando, rindo e distrações leves), em 640x480. |
 | `deploy/` | Instalação na VPS com atualização automática pelo GitHub. |
 | `docs/` | Pacote de definição do produto (v0.4, em PDF e em texto) e capturas das telas. |
 | `tests/` | Testes automáticos do protótipo e da página de transcrição. |
@@ -40,7 +41,7 @@ O que você muda fica guardado só no seu navegador. Para voltar ao começo, use
 - **Reunião Geral:** a IA lê a transcrição e encaminha cada assunto para o setor responsável. Alguém confirma antes de o assunto ir para o setor.
 - **Link de convite:** a pessoa entra sem conta, só informando o nome. Convidados não veem a memória nem as tarefas da empresa.
 - **AURA, como a Alexa.** Ela ouve a reunião o tempo todo enquanto o microfone da pessoa estiver ligado (sem precisar clicar em nada), e tudo o que é falado entra na transcrição de todos da sala. Quando alguém fala o nome dela, ela responde em voz alta e **todos da sala ouvem**: cumprimenta de volta (“Bom dia, AURA!”), agradece, conta piada, ri junto quando o pessoal ri (no máximo uma vez a cada 45 s), diz o que foi decidido ou falado na reunião (lendo a transcrição) e responde sobre tarefas, prazos e responsáveis, mostrando as tarefas usadas. Convidados não recebem dados das tarefas. No protótipo as respostas vêm de regras simples; no produto quem responde é o Claude.
-- **Câmera da AURA.** Ela aparece na faixa como participante. Quando a câmera dela liga (sozinha quando ela vai falar, pelo menu ao clicar no quadro dela ou falando “AURA, liga a câmera”), a foto dela (`prototipo/aura/`) ganha vida: a boca acompanha a voz, ela pisca a cada poucos segundos e mexe a cabeça de leve. Ligar ou desligar vale para todos da sala (`POST /api/sala/camera`). Se alguém desliga, ela não liga sozinha de novo até religarem.
+- **Câmera da AURA.** Ela aparece na faixa como participante, com microfone fechado enquanto ouve e aberto só quando fala. Quando a câmera dela liga (sozinha quando ela vai falar, pelo menu ao clicar no quadro dela ou falando “AURA, liga a câmera”), ela se comporta como uma pessoa na sala, com vídeos humanoides de `prototipo/aura/videos/`: ouve com atenção, concorda, anota, se distrai de leve (mexe no cabelo, olha para o lado), pensa/escreve enquanto procura a resposta, fala e explica quando desmuta e ri junto quando o pessoal ri. Os clipes são mudos e trocam com transição suave; a voz continua sendo a do servidor/navegador. Se um vídeo não carregar, a foto animada antiga (`prototipo/aura/`, boca acompanhando a voz e piscando) fica como reserva. Ligar ou desligar vale para todos da sala (`POST /api/sala/camera`). Se alguém desliga, ela não liga sozinha de novo até religarem.
 - **A IA não pode ser pausada.** Todos são avisados ao entrar de que a reunião é transcrita.
 - **Configurações:** há as configurações da conta e as configurações de cada setor.
 
@@ -63,13 +64,13 @@ O instalador:
 
 A voz é gerada no servidor e tocada para todos da sala. Por padrão é **grátis e sem chave**:
 
-1. **edge-tts** (voz principal): vozes neurais do Microsoft Edge, naturais, em português do Brasil (`pt-BR-FranciscaNeural`). Precisa de internet na VPS.
+1. **edge-tts** (voz principal): vozes neurais do Microsoft Edge, naturais, em português do Brasil (`pt-BR-ThalitaNeural`). Precisa de internet na VPS.
 2. **Piper** (reserva): voz que roda na própria VPS, sem internet (`pt_BR-faber-medium`). Entra se o edge-tts falhar.
 3. Se nenhuma das duas funcionar, cada navegador usa a voz do próprio sistema.
 
 As duas são instaladas sozinhas: o `atualizar.sh` roda `deploy/instalar-voz.sh` uma vez (o registro fica em `/var/lib/meet/voz-instalacao.log`). Para instalar na hora: `sudo bash /opt/meet/deploy/instalar-voz.sh`.
 
-A voz sai um pouco mais aguda e doce (`EDGE_TOM=+8Hz`). Para ajustar, crie `/etc/meet/aura.env` com, por exemplo, `EDGE_TOM=+12Hz` (mais doce), `EDGE_RITMO=-5%` (mais calma) ou `EDGE_VOZ=pt-BR-AntonioNeural` (voz masculina). Não precisa reiniciar nada.
+A voz padrão é a Thalita, em tom natural e ritmo um pouco mais calmo (`EDGE_TOM=+0Hz`, `EDGE_RITMO=-2%`), para combinar com a personagem em vídeo. Para ajustar, crie `/etc/meet/aura.env` com, por exemplo, `EDGE_VOZ=pt-BR-FranciscaNeural` (outra voz feminina), `EDGE_TOM=+4Hz` (mais doce), `EDGE_RITMO=-5%` (mais calma) ou `EDGE_VOZ=pt-BR-AntonioNeural` (voz masculina). Não precisa reiniciar nada.
 
 Opcional e pago: com `GEMINI_API_KEY=sua-chave` no mesmo arquivo, a AURA usa a voz do Gemini primeiro (`GEMINI_TTS_VOZ=Kore`).
 

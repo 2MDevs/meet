@@ -156,13 +156,13 @@ function responderPergunta(q,opts){
 
 /* voz: usa as vozes em português do próprio navegador */
 let falando=false,timer=null;
-function voz(){const vs=window.speechSynthesis?speechSynthesis.getVoices():[];return vs.find(v=>/^pt[-_]BR/i.test(v.lang))||vs.find(v=>/^pt/i.test(v.lang))||null}
+function voz(){const vs=window.speechSynthesis?speechSynthesis.getVoices():[];const br=vs.filter(v=>/^pt[-_]BR/i.test(v.lang));return br.find(v=>/thalita|francisca|maria|luciana|fernanda/i.test(v.name))||br[0]||vs.find(v=>/^pt/i.test(v.lang))||null}
 function paraFala(t){return String(t).replace(/\b(ha){2,}h?\b\.?/gi,'rá rá rá!').replace(/\b(he){2,}h?\b\.?/gi,'rê rê rê!').replace(/\bHmm\b,?/g,'Hum,').replace(/[“”"]/g,'').replace(/\bT-(\d+)/g,'tarefa $1').replace(/\biFood\b/gi,'ái-fud').replace(/\(ex\.\)/g,'').replace(/·/g,',')}
 function falar(texto,cb){cb=cb||{};
  const fim=()=>{if(!falando)return;falando=false;clearTimeout(timer);cb.onFim&&cb.onFim()};
  if(!window.speechSynthesis||typeof SpeechSynthesisUtterance==='undefined'){cb.onInicio&&cb.onInicio();falando=true;setTimeout(fim,0);return false}
  try{speechSynthesis.cancel()}catch(e){}
- const u=new SpeechSynthesisUtterance(paraFala(texto));u.lang='pt-BR';u.rate=1.05;const v=voz();if(v)u.voice=v;
+ const u=new SpeechSynthesisUtterance(paraFala(texto));u.lang='pt-BR';u.rate=1.02;u.pitch=1.05;const v=voz();if(v)u.voice=v;
  u.onend=fim;u.onerror=fim;falando=true;cb.onInicio&&cb.onInicio();
  /* alguns navegadores não avisam o fim da fala: encerra por tempo */
  timer=setTimeout(fim,Math.min(30000,2500+texto.length*85));
@@ -190,7 +190,7 @@ window.AURA={risada,risadaTexto:()=>um(RISADAS),paraFala,chamou,perguntaDe,respo
 /* ================= sala do protótipo (index.html) ================= */
 if(!document.getElementById('view')||typeof render!=='function')return;
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-const A={logs:{},ouvindo:false,negado:false,cam:false,camAuto:true,interim:'',rec:null,estado:'pronta',ultimo:null,sala:null,poll:null,servidor:null,voz:null};
+const A={logs:{},ouvindo:false,negado:false,cam:false,camAuto:true,interim:'',rec:null,estado:'pronta',ultimo:null,sala:null,poll:null,servidor:null,voz:null,video:'',videoEstado:'',ultimoConcordou:0};
 const relogio=()=>{const d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
 const convidado=()=>!!(typeof S!=='undefined'&&S.guest);
 const naSala=()=>typeof S!=='undefined'&&S.tela==='live'&&!(typeof L!=='undefined'&&L.fim);
@@ -215,7 +215,7 @@ async function falarParaSala(ev){
  ev.fala=paraFala(ev.texto);
  /* ela mesma liga a câmera quando vai falar (dá para desligar isso no menu dela) */
  if(A.camAuto&&!A.cam)mudarCamera(true);
- A.estado='pensando';pausar();atualizar();
+ definirEstado(ev.reacao&&ehRisada(ev.texto)?'rindo':'pensando');pausar();atualizar();
  const pub=await publicar(ev);
  const final=pub&&pub.id?pub:{...ev,hora:relogio(),local:1};
  if(pub&&pub.id){vistos.add(pub.id);A.servidor=true;A.voz=pub.voz}else if(temServidor())A.servidor=false;
@@ -227,7 +227,7 @@ function receber(ev){
  if(ev.pergunta)l.push({quem:ev.quem||'Alguém',txt:ev.pergunta,hora:ev.hora||relogio(),pergunta:1});
  l.push({quem:'AURA',reacao:!ev.pergunta,txt:ev.texto,hora:ev.hora||relogio(),aura:1,refs:ev.refs||[]});
  if(ev.sala!==salaAtual()||!naSala()){atualizar();return}
- tocar(ev,{onInicio:()=>{A.estado='falando';pausar();atualizar()},onFim:()=>{A.estado='pronta';retomar();atualizar()}});
+ tocar(ev,{onInicio:()=>{definirEstado(ev.reacao&&ehRisada(ev.texto)?'rindo':'falando');pausar();atualizar()},onFim:()=>{definirEstado('pronta');retomar();atualizar()}});
  atualizar(true)}
 
 /* quem está na mesma sala recebe as respostas pedidas pelos outros */
@@ -254,7 +254,7 @@ function ligar(){
  const r=new SR();r.lang='pt-BR';r.continuous=true;r.interimResults=true;A.rec=r;A.ouvindo=true;A.negado=false;
  r.onresult=e=>{let inter='';for(let i=e.resultIndex;i<e.results.length;i++){const res=e.results[i],t=res[0].transcript.trim();if(!t)continue;
    if(res.isFinal){const f=t.charAt(0).toUpperCase()+t.slice(1);if(chamou(t)){if(A.estado==='pronta')perguntar(f,eu())}else{registrarFala(f);if(risada(t))rirJunto()}}else inter+=t+' '}
-  A.interim=inter.trim();status()};
+  A.interim=inter.trim();status();if(A.interim&&A.estado==='pronta'&&A.cam&&Date.now()-A.ultimoConcordou>14000){A.ultimoConcordou=Date.now();trocarVideo('10-gesto-de-cabeca-concordando')}};
  r.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){A.ouvindo=false;A.negado=true;toast2('Libere o microfone no navegador para a AURA ouvir');atualizar()}};
  r.onend=()=>{if(A.rec===r&&A.ouvindo&&A.estado==='pronta')setTimeout(()=>{if(A.rec===r&&A.ouvindo){try{r.start()}catch(e){}}},250)};
  try{r.start()}catch(e){}atualizar()}
@@ -265,7 +265,66 @@ function pausar(){if(A.rec&&A.ouvindo){try{A.rec.stop()}catch(e){}}}
 function retomar(){if(A.rec&&A.ouvindo&&micLigado()){try{A.rec.start()}catch(e){}}}
 function toast2(m){if(typeof toast==='function')toast(m)}
 
-/* ===== câmera da AURA: a foto dela ganha vida (boca acompanha a voz, pisca e mexe a cabeça) ===== */
+/* ===== câmera da AURA: vídeos humanoides por estado (a foto animada fica como reserva) =====
+   Ela se comporta como uma participante: mutada ouvindo, concordando e se distraindo de leve;
+   pensando/anotando enquanto procura a resposta; falando e explicando quando desmuta; rindo junto.
+   Os clipes são mudos (a voz continua sendo a do servidor/navegador) e trocam com crossfade. */
+const CLIPES={
+ ouvindo:['01-neutro-ouvindo','07-sorriso-doce-boca-fechada','10-gesto-de-cabeca-concordando'],
+ distraida:['02-mexendo-no-cabelo','04-virando-o-pescoco-perfil-3-4','09-virando-o-pescoco-esquerda','11-sorrindo-de-canto'],
+ pensando:['06-pensativa-tomando-nota','12-escrevendo-sintese'],
+ falando:['03-falando-sorriso-leve','08-falando-explicando'],
+ rindo:['05-rindo-divertida']};
+const ehRisada=t=>/^(ha|he|ra)/.test(N(t).trim())&&risada(t);
+let videoWrap=null,videoEls=[],videoAtivo=0,videoTimer=null;
+function criarVideos(){
+ if(videoWrap)return videoWrap;
+ videoWrap=document.createElement('div');videoWrap.className='aura-videos';videoWrap.dataset.clipe='';
+ videoEls=[0,1].map(()=>{const v=document.createElement('video');
+  v.className='aura-cam aura-video';v.muted=true;v.playsInline=true;v.loop=true;v.preload='auto';
+  v.poster='aura/aura-foto.jpg';v.setAttribute('aria-label','Câmera da AURA');
+  v.addEventListener('error',()=>{if(v.classList.contains('ativa'))videoWrap.classList.add('sem-video')});
+  videoWrap.appendChild(v);return v});
+ return videoWrap}
+function montarVideos(){
+ criarVideos();
+ const slot=document.querySelector('.tile.ai .aura-video-slot');
+ if(!slot)return false;
+ if(videoWrap.parentNode!==slot)slot.prepend(videoWrap);
+ return true}
+const categoriaVideo=()=>A.estado==='pensando'?'pensando':A.estado==='falando'?'falando':A.estado==='rindo'?'rindo':'ouvindo';
+function escolherVideo(){
+ const cat=categoriaVideo();
+ let lista=CLIPES[cat];
+ if(cat==='ouvindo')lista=A.interim?['10-gesto-de-cabeca-concordando','01-neutro-ouvindo']:(Math.random()<0.18?CLIPES.distraida:CLIPES.ouvindo);
+ const opcoes=lista.filter(x=>x!==A.video);
+ return um(opcoes.length?opcoes:lista)}
+function trocarVideo(nome){
+ if(!nome||!A.cam)return;
+ criarVideos();A.video=nome;A.videoEstado=categoriaVideo();videoWrap.dataset.clipe=nome;
+ const atual=videoEls[videoAtivo],proximo=videoEls[1-videoAtivo];
+ if(proximo.dataset.clipe!==nome){proximo.dataset.clipe=nome;proximo.src='aura/videos/'+nome+'.mp4';proximo.load()}
+ const ativar=()=>{if(A.video!==nome)return;
+  proximo.classList.add('ativa');atual.classList.remove('ativa');videoAtivo=1-videoAtivo;
+  videoWrap.classList.remove('sem-video');
+  setTimeout(()=>{if(!atual.classList.contains('ativa'))atual.pause()},550)};
+ const tocarVideo=()=>{const pr=proximo.play();if(pr&&pr.catch)pr.catch(()=>{})};
+ if(proximo.readyState>=2){tocarVideo();ativar()}
+ else{proximo.addEventListener('canplay',()=>{tocarVideo();ativar()},{once:true});
+  setTimeout(()=>{if(proximo.readyState>=2){tocarVideo();ativar()}},800)}}
+function agendarVideo(){
+ clearTimeout(videoTimer);videoTimer=null;
+ if(!A.cam||!naSala()||A.estado==='rindo')return;
+ const espera=A.estado==='falando'?5200:A.estado==='pensando'?6500:8000+Math.random()*5000;
+ videoTimer=setTimeout(()=>{videoTimer=null;if(A.cam&&naSala()){trocarVideo(escolherVideo());agendarVideo()}},espera)}
+function sincronizarVideo(){
+ if(!A.cam||!naSala()){clearTimeout(videoTimer);videoTimer=null;videoEls.forEach(v=>v.pause());return}
+ if(!montarVideos())return;
+ const cat=categoriaVideo();
+ if(A.videoEstado!==cat||!A.video){trocarVideo(escolherVideo());agendarVideo()}
+ else{const ativo=videoEls[videoAtivo];if(ativo&&ativo.paused){const pr=ativo.play();if(pr&&pr.catch)pr.catch(()=>{})}
+  if(!videoTimer)agendarVideo()}}
+function definirEstado(novo){A.estado=novo;sincronizarVideo()}
 /* desligada por alguém, ela não liga de novo sozinha (até ligarem de novo ou marcarem no menu) */
 async function mudarCamera(ligada){
  A.cam=!!ligada;if(!ligada)A.camAuto=false;atualizar();
@@ -326,13 +385,13 @@ window.AURA.desenharQuadro=(c,t)=>desenhar(c,t);window.AURA._rosto=ROSTO;
 
 function chip(x){const pz=x.st==='concluida'?'concluída':x.pz?'prazo '+x.pz.slice(8,10)+'/'+x.pz.slice(5,7):'sem prazo';
  return `<span class="aura-rw"><button class="aura-ref" ${x.asId?`onclick="AURA._abrir('${escH(x.asId)}')"`:''} title="Abrir o assunto da tarefa"><b>${escH(x.id)}</b><span>${escH(x.t)}</span><small>${escH(x.quem||'sem responsável')} · ${pz}</small></button>${x.ts&&/^\d\d:\d\d:\d\d$/.test(x.ts)&&typeof trecho==='function'?`<button class="lnk" onclick="trecho('${escH(x.ts)}')">${escH(x.ts)}</button>`:''}</span>`}
-function txtStatus(){return A.estado==='falando'?'falando para todos da sala…':A.estado==='pensando'?'procurando…':A.ouvindo?(A.interim?'ouvindo: “'+A.interim+'”':'ouvindo o tempo todo'):!SR?'este navegador não ouve (use Chrome ou Edge)':A.negado?'sem permissão do microfone':!micLigado()?'seu microfone está desligado':'ligando o microfone…'}
+function txtStatus(){return A.estado==='rindo'?'rindo com vocês…':A.estado==='falando'?'falando para todos da sala…':A.estado==='pensando'?'procurando…':A.ouvindo?(A.interim?'ouvindo: “'+A.interim+'”':'ouvindo o tempo todo'):!SR?'este navegador não ouve (use Chrome ou Edge)':A.negado?'sem permissão do microfone':!micLigado()?'seu microfone está desligado':'ligando o microfone…'}
 function status(){document.querySelectorAll('.aura-st').forEach(e=>e.textContent=txtStatus())}
 function quemOuve(){return A.servidor===false||!temServidor()?'Prévia sem servidor: só você ouve. No site no ar, todos da sala ouvem.':'Todos da sala ouvem a resposta'+({gemini:' · voz Gemini',edge:' · voz natural',piper:' · voz Piper'}[A.voz]||'')}
 /* bloco no topo da aba "Agora" do painel da IA */
 function agoraHtml(){
  const l=log(),r=[...l].reverse().find(x=>x.aura&&!x.reacao),q=r?l[l.indexOf(r)-1]:null;
- return `<section class="aisec aura-box ${A.estado==='falando'?'fala':''}"><h4><span class="aura-eq"><i></i><i></i><i></i></span>AURA <span class="aura-st" aria-live="polite">${escH(txtStatus())}</span></h4>
+ return `<section class="aisec aura-box ${A.estado==='falando'||A.estado==='rindo'?'fala':''}"><h4><span class="aura-eq"><i></i><i></i><i></i></span>AURA <span class="aura-st" aria-live="polite">${escH(txtStatus())}</span></h4>
   ${r?`<div class="aura-q"><b>${escH(q?q.quem:'')}</b> ${escH(q?q.txt:'')}</div><p class="aura-a">${escH(r.txt)}</p>${r.refs&&r.refs.length?`<div class="aura-refs"><small class="mut">Tarefas usadas na resposta</small>${r.refs.map(chip).join('')}</div>`:''}`
    :`<p class="aura-hint">A AURA ouve a reunião o tempo todo. Chame pelo nome: <i>“Bom dia, AURA!”</i>, <i>“AURA, o que foi decidido?”</i> ou <i>“AURA, qual o prazo definido para entender o motivo do atraso do iFood?”</i></p>`}
   <div class="aibtns">${A.estado==='falando'?'<button class="bt" onclick="AURA._calar()">Parar a fala</button>':''}${A.negado?'<button class="bt pri" onclick="AURA._ouvir()">Permitir microfone</button>':''}<button class="bt gh" onclick="AURA._exemplo()">Exemplo</button></div>
@@ -345,7 +404,7 @@ function atualizar(novo){
  if(!naSala())return;
  /* a AURA aparece como participante: microfone fechado, e aberto só enquanto fala */
  document.querySelectorAll('.tile.ai').forEach(t=>{if(typeof aiTile==='function')t.outerHTML=aiTile()});
- if(A.cam){animar();const t=performance.now();document.querySelectorAll('canvas.aura-cam').forEach(c=>desenhar(c,t))}
+ if(A.cam){sincronizarVideo();animar();const t=performance.now();document.querySelectorAll('canvas.aura-cam').forEach(c=>desenhar(c,t))}else sincronizarVideo()
  if(typeof sideBar==='function'&&document.querySelector('.vaura'))try{sideBar()}catch(e){}
  const p=document.querySelector('.aipan');
  if(p&&typeof aiPanel==='function'){const y=p.querySelector('.aibody')?p.querySelector('.aibody').scrollTop:0;p.outerHTML=aiPanel();const b=document.querySelector('.aipan .aibody');
@@ -353,11 +412,16 @@ function atualizar(novo){
 }
 window.AURA.agoraHtml=agoraHtml;Object.defineProperty(window.AURA,'camera',{get:()=>A.cam});window.AURA._menu=menu;window.AURA._cam=v=>mudarCamera(v);window.AURA._auto=v=>{A.camAuto=!!v;enviarCamera()};window.AURA.transHtml=transHtml;
 window.AURA._ouvir=()=>{A.negado=false;ligar()};window.AURA._exemplo=()=>{if(A.estado==='pronta')perguntar('AURA, qual o prazo definido para entender o motivo do atraso do iFood?',eu())};
-window.AURA._calar=()=>{calarTudo();A.estado='pronta';retomar();atualizar()};
+window.AURA._calar=()=>{calarTudo();definirEstado('pronta');retomar();atualizar()};
 window.AURA._abrir=id=>{if(!convidado()&&typeof openAs==='function')openAs(id)};
-window.AURA._estado=A;window.AURA._ligarAnalisador=ligarAnalisador;
+window.AURA._estado=A;window.AURA._ligarAnalisador=ligarAnalisador;window.AURA._clipes=CLIPES;window.AURA._trocarVideo=trocarVideo;Object.defineProperty(window.AURA,'videoAtual',{get:()=>A.video});
 const css=document.createElement('style');css.textContent=`
 .tile.ai canvas.aura-cam{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#2a2420}
+.tile.ai .aura-video-slot{position:absolute;inset:0;display:block}
+.tile.ai .aura-videos{position:absolute;inset:0;z-index:1;background:#2a2420}
+.tile.ai .aura-videos.sem-video{display:none}
+.tile.ai video.aura-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .45s ease}
+.tile.ai video.aura-video.ativa{opacity:1}
 .tile.ai.cam{background:#2a2420}
 .aura-mfoto{display:flex;justify-content:center;margin:4px 0 8px}.aura-mfoto img{width:120px;height:120px;object-fit:cover;object-position:50% 25%;border-radius:50%}
 .aura-chk{display:flex;gap:8px;align-items:center;font-size:14px;margin:6px 0 10px}
@@ -379,5 +443,5 @@ const css=document.createElement('style');css.textContent=`
 .trl li.aura-li{background:#16120F;border:1px solid #3A2418;border-radius:8px;padding:8px 10px}.aura-n{color:#F0A47F!important}.trl li.aura-li p{color:#F4F4F5}
 `;document.head.appendChild(css);
 /* entra na sala: começa a receber as respostas da AURA pedidas por qualquer pessoa da sala */
-new MutationObserver(()=>{if(naSala())vigiar();sincronizar();if(A.cam)animar()}).observe(document.getElementById('view'),{childList:true});vigiar();sincronizar();
+new MutationObserver(()=>{if(naSala())vigiar();sincronizar();if(A.cam){sincronizarVideo();animar()}}).observe(document.getElementById('view'),{childList:true});vigiar();sincronizar();
 })();
