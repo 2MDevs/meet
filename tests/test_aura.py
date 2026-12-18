@@ -145,6 +145,7 @@ out=a[a.index('{'--write-media' if nome=='edge' else '-f'}')+1]; open(out,'wb').
       await pg.wait_for_timeout(300); await pg.screenshot(path=str(OUT/f"aura-{tag}-3 camera.png"))
       await ok(tag+": a foto ganha vida (o quadro muda sozinho)", await pg.evaluate("""(async()=>{const c=document.querySelector('canvas.aura-cam');const a=c.toDataURL();await new Promise(r=>setTimeout(r,400));return c.toDataURL()!==a})()"""))
       await ok(tag+": o vídeo da câmera está tocando", await pg.evaluate("""(async()=>{const v=document.querySelector('video.aura-video.ativa');if(!v)return false;const a=v.currentTime;await new Promise(r=>setTimeout(r,600));return !v.paused&&v.currentTime!==a})()"""))
+      await ok(tag+": o vídeo da câmera está visível (não escondido pelo CSS da sala)", await pg.evaluate("""(()=>{const v=document.querySelector('video.aura-video.ativa');if(!v)return false;const s=getComputedStyle(v);return s.display!=='none'&&s.opacity==='1'&&v.getBoundingClientRect().width>0})()"""))
       dif=await pg.evaluate("""(()=>{const c=document.createElement('canvas');c.width=640;c.height=480;const g=c.getContext('2d');const R=AURA._rosto;
         const reg=(x,y,w,h)=>g.getImageData(x,y,w,h).data;const d=(a,b)=>{let s=0;for(let i=0;i<a.length;i+=4)s+=Math.abs(a[i]-b[i])+Math.abs(a[i+1]-b[i+1])+Math.abs(a[i+2]-b[i+2]);return s/(a.length/4)};
         AURA.desenharQuadro(c,100000);const [ex,ey]=R.olhos[0];const aberto=reg(ex-30,ey-14,60,28),cab=reg(20,20,60,60);
