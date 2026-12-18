@@ -4,6 +4,7 @@ GET  /api/versao                 -> estado da atualização (versao.json)
 POST /api/atualizar              -> verifica o GitHub agora e atualiza se houver novidade
 POST /api/aura/falar             -> a AURA respondeu: gera a voz e avisa todos da sala
 POST /api/sala/fala              -> uma fala transcrita entra na transcrição de todos da sala
+POST /api/sala/camera            -> liga/desliga a câmera da AURA para todos da sala
 GET  /api/aura/eventos?sala=X&desde=N -> respostas da AURA na sala depois do número N
 GET  /api/aura/audio/<id>.mp3|wav -> o áudio de uma resposta
 Escuta só em 127.0.0.1; o nginx repassa /api/ para cá.
@@ -170,6 +171,23 @@ def publicar_fala(d, ip):
         lst = eventos.setdefault(sala, []); lst.append(ev); del lst[:-MAX_SALA]
     return 200, ev
 
+cameras, limite_cam = {}, {}
+def mudar_camera(d, ip):
+    """Câmera da AURA ligada ou desligada: vale para todos da sala."""
+    sala = re.sub(r"[^a-z0-9_-]", "", str(d.get("sala", "")).lower())[:40]
+    if not sala: return 400, {"erro": "faltou a sala"}
+    agora = time.time()
+    with aura_trava:
+        if agora - limite_cam.get(ip, 0) < 0.5: return 429, {"erro": "aguarde um instante"}
+        limite_cam[ip] = agora
+        cam = {"ligada": bool(d.get("ligada")), "auto": bool(d.get("auto", True))}
+        if len(cameras) > 500 and sala not in cameras: cameras.clear()
+        cameras[sala] = cam
+        aura_seq[0] += 1
+        ev = {"tipo": "camera", "id": aura_seq[0], "sala": sala, "quem": str(d.get("quem", ""))[:60], **cam}
+        lst = eventos.setdefault(sala, []); lst.append(ev); del lst[:-MAX_SALA]
+    return 200, ev
+
 class H(BaseHTTPRequestHandler):
     def _json(self, code, dados):
         corpo = json.dumps(dados, ensure_ascii=False).encode()
@@ -184,10 +202,11 @@ class H(BaseHTTPRequestHandler):
         if u.path == "/api/aura/eventos":
             sala = (q.get("sala") or [""])[0]; desde = (q.get("desde") or [""])[0]
             with aura_trava:
-                lst = list(eventos.get(sala, [])); ult = aura_seq[0]
+                lst = list(eventos.get(sala, [])); ult = aura_seq[0]; cam = cameras.get(sala)
             if not desde.isdigit():
                 m = motores(config())
-                return self._json(200, {"ultimo": ult, "eventos": [], "voz": m[0][0] if m else "navegador"})
+                return self._json(200, {"ultimo": ult, "eventos": [], "voz": m[0][0] if m else "navegador",
+                                        "camera": cam or {"ligada": False, "auto": True}})
             return self._json(200, {"ultimo": ult, "eventos": [e for e in lst if e["id"] > int(desde)]})
         m = re.fullmatch(r"/api/aura/audio/(\d+)\.(wav|mp3)", u.path)
         if m:
@@ -200,14 +219,15 @@ class H(BaseHTTPRequestHandler):
         self._json(404, {"erro": "não encontrado"})
     def do_POST(self):
         p = self.path.split("?")[0]
-        if p in ("/api/aura/falar", "/api/sala/fala"):
+        if p in ("/api/aura/falar", "/api/sala/fala", "/api/sala/camera"):
             try:
                 n = int(self.headers.get("Content-Length") or 0)
                 if n > 20000: return self._json(413, {"erro": "grande demais"})
                 d = json.loads(self.rfile.read(n) or b"{}")
             except Exception: return self._json(400, {"erro": "JSON inválido"})
             ip = self.headers.get("X-Real-IP") or self.client_address[0]
-            return self._json(*(publicar if p == "/api/aura/falar" else publicar_fala)(d if isinstance(d, dict) else {}, ip))
+            f = {"/api/aura/falar": publicar, "/api/sala/fala": publicar_fala, "/api/sala/camera": mudar_camera}[p]
+            return self._json(*f(d if isinstance(d, dict) else {}, ip))
         if p != "/api/atualizar": return self._json(404, {"erro": "não encontrado"})
         with trava:
             espera = INTERVALO - (time.time() - ultimo[0])

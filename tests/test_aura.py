@@ -69,7 +69,7 @@ out=a[a.index('{'--write-media' if nome=='edge' else '-f'}')+1]; open(out,'wb').
   time.sleep(0.8)
   try:
    async with async_playwright() as p:
-    b=await p.chromium.launch(**({"executable_path":CHROME} if CHROME else {}),args=["--no-sandbox","--use-fake-ui-for-media-stream","--use-fake-device-for-media-stream"])
+    b=await p.chromium.launch(**({"executable_path":CHROME} if CHROME else {}),args=["--no-sandbox","--allow-file-access-from-files","--use-fake-ui-for-media-stream","--use-fake-device-for-media-stream"])
     async def ok(n,c): res.append(("OK " if c else "FALHOU ")+n)
     # ---------- sala nova, sem servidor (arquivo aberto direto, como na prévia) ----------
     for W,H,tag in [(1440,900,"pc"),(390,844,"cel")]:
@@ -83,7 +83,9 @@ out=a[a.index('{'--write-media' if nome=='edge' else '-f'}')+1]; open(out,'wb').
       await ok(tag+": avisa que sem servidor só você ouve", "só você ouve" in await pg.inner_text(".aura-box"))
       await ok(tag+": AURA aparece como participante, com o microfone fechado", await pg.locator(".tile.ai .tmute").count()==1 and await pg.locator(".tile.ai .tspk").count()==0)
       if tag=="pc": await ok(tag+": AURA na lista da sala, mutada", await pg.locator(".vaura:has-text('AURA') i[title='Microfone fechado']").count()==1)
+      await ok(tag+": câmera da AURA começa desligada", await pg.locator(".tile.ai canvas.aura-cam").count()==0 and not await pg.evaluate("AURA.camera"))
       await pg.click(".aura-box button:has-text('Exemplo')"); await pg.wait_for_timeout(150)
+      await ok(tag+": ela liga a câmera sozinha quando vai falar", await pg.locator(".tile.ai.cam canvas.aura-cam").count()==1)
       await ok(tag+": para falar ela abre o microfone", await pg.locator(".tile.ai.talk .tspk").count()==1 and await pg.locator(".tile.ai .tmute").count()==0)
       if tag=="pc": await ok(tag+": na lista da sala aparece falando", await pg.locator(".vaura i[title='Falando']").count()==1)
       txt=await pg.inner_text(".aura-box")
@@ -135,6 +137,34 @@ out=a[a.index('{'--write-media' if nome=='edge' else '-f'}')+1]; open(out,'wb').
       f=(await pg.evaluate("__falas"))[-1]; await ok(tag+": conta piada de pizza", "rá rá rá" in f and ("pizza" in f or "calabresa" in f))
       await pg.wait_for_timeout(450)
       await pg.screenshot(path=str(OUT/f"aura-{tag}-2 transcricao.png"))
+      # ---------- câmera da AURA ----------
+      await pg.click(".aitabs button:has-text('Agora')")
+      await pg.wait_for_timeout(300); await pg.screenshot(path=str(OUT/f"aura-{tag}-3 camera.png"))
+      await ok(tag+": a foto ganha vida (o quadro muda sozinho)", await pg.evaluate("""(async()=>{const c=document.querySelector('canvas.aura-cam');const a=c.toDataURL();await new Promise(r=>setTimeout(r,400));return c.toDataURL()!==a})()"""))
+      dif=await pg.evaluate("""(()=>{const c=document.createElement('canvas');c.width=640;c.height=480;const g=c.getContext('2d');const R=AURA._rosto;
+        const reg=(x,y,w,h)=>g.getImageData(x,y,w,h).data;const d=(a,b)=>{let s=0;for(let i=0;i<a.length;i+=4)s+=Math.abs(a[i]-b[i])+Math.abs(a[i+1]-b[i+1])+Math.abs(a[i+2]-b[i+2]);return s/(a.length/4)};
+        AURA.desenharQuadro(c,100000);const [ex,ey]=R.olhos[0];const aberto=reg(ex-30,ey-14,60,28),cab=reg(20,20,60,60);
+        AURA.desenharQuadro(c,100070);return {olho:d(aberto,reg(ex-30,ey-14,60,28)),fundo:d(cab,reg(20,20,60,60))}})()""")
+      await ok(tag+": ela pisca", dif["olho"]>12 and dif["olho"]>dif["fundo"]*3)
+      await pg.evaluate("__fala('Aura, qual o prazo da planilha de custos?')"); await pg.wait_for_timeout(60)
+      boca=await pg.evaluate("""(()=>{const c=document.createElement('canvas');c.width=640;c.height=480;const g=c.getContext('2d');const [bx,by]=AURA._rosto.boca;
+        const reg=()=>g.getImageData(bx-40,by-10,80,40).data;let t0=200000;AURA.desenharQuadro(c,t0);const ref=reg();let m=0;
+        for(let k=0;k<12;k++){const t=t0+(0.25+k)/4.2*1000;AURA.desenharQuadro(c,t);const a=reg();let s=0;for(let i=0;i<a.length;i+=4)s+=Math.abs(a[i]-ref[i]);m=Math.max(m,s/(a.length/4))}return m})()""")
+      await ok(tag+": a boca mexe enquanto ela fala", boca>15)
+      await pg.wait_for_timeout(500)
+      await pg.evaluate("__fala('Aura, desliga a câmera')"); await pg.wait_for_timeout(150)
+      await ok(tag+": desliga a câmera por voz", await pg.locator(".tile.ai canvas.aura-cam").count()==0 and "desliguei minha câmera" in (await pg.evaluate("__falas"))[-1])
+      await pg.wait_for_timeout(500); await pg.evaluate("__fala('Aura, quem é o responsável pelo kit de comunicação?')"); await pg.wait_for_timeout(150)
+      await ok(tag+": depois de desligada não liga sozinha de novo", await pg.locator(".tile.ai canvas.aura-cam").count()==0)
+      await pg.wait_for_timeout(500); await pg.click(".tile.ai"); await pg.wait_for_timeout(200)
+      await ok(tag+": clicar na AURA abre o menu com a foto", await pg.locator(".aura-mfoto img").count()==1)
+      await pg.click("button:has-text('Ligar a câmera da AURA')"); await pg.wait_for_timeout(200)
+      await ok(tag+": qualquer um liga a câmera dela pelo menu", await pg.locator(".tile.ai canvas.aura-cam").count()==1)
+      await pg.wait_for_timeout(300); await pg.evaluate("__fala('Aura, liga a câmera')"); await pg.wait_for_timeout(300)
+      dbg=await pg.evaluate("[__falas.slice(-1),AURA.camera,AURA._estado.estado]")
+      await ok(tag+": liga a câmera por voz", ("câmera" in dbg[0][0] or "me ver" in dbg[0][0]) and dbg[1])
+      await pg.wait_for_timeout(500)
+      await pg.click(".aitabs button:has-text('Transcrição')")
       if tag=="pc":
         await pg.locator(".trl .aura-ref:has-text('T-316')").first.click(); await pg.wait_for_timeout(200)
         await ok(tag+": referência abre o assunto", "iFood" in await pg.inner_text(".h2"))
@@ -147,6 +177,14 @@ out=a[a.index('{'--write-media' if nome=='edge' else '-f'}')+1]; open(out,'wb').
     au_a=await a.evaluate("__audios"); au_c=await c.evaluate("__audios")
     await ok("servidor: quem perguntou ouve a voz do Gemini", len(au_a)==1 and au_a[0].startswith("api/aura/audio/"))
     await ok("servidor: a outra pessoa da sala também ouve", au_c==au_a)
+    await ok("servidor: a câmera da AURA liga para todos", await c.locator(".tile.ai canvas.aura-cam").count()==1)
+    await a.evaluate("AURA._cam(false)"); await a.wait_for_timeout(2000)
+    await ok("servidor: desligou para um, desliga para todos", await c.locator(".tile.ai canvas.aura-cam").count()==0)
+    await c.evaluate("AURA._cam(true)"); await c.wait_for_timeout(2000)
+    await ok("servidor: qualquer um liga a câmera dela", await a.locator(".tile.ai canvas.aura-cam").count()==1)
+    d,ed=await sala(b,"pessoa-D"); await d.wait_for_timeout(800)
+    await ok("servidor: quem chega depois já vê a câmera ligada", await d.locator(".tile.ai canvas.aura-cam").count()==1)
+    await d.screenshot(path=str(OUT/"aura-servidor-camera.png")); await d.close()
     await ok("servidor: a resposta aparece para a outra pessoa", "Levantar causa do atraso iFood" in await c.inner_text(".aura-box") and "Fábio" in await c.inner_text(".aura-box"))
     await ok("servidor: pediu a voz ao Gemini uma vez só, com a chave do servidor", len(pedidos_gemini)==1 and pedidos_gemini[0][1]=="chave-de-teste" and "Kore" in json.dumps(pedidos_gemini[0][2]))
     await ok("servidor: não usou a voz do navegador", await a.evaluate("__falas.length")==0 and await c.evaluate("__falas.length")==0)
