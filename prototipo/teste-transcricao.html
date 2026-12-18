@@ -211,7 +211,7 @@ function iniciarRec(){
 /* ---------- AURA: quem fala "AURA" na reunião recebe a resposta em voz, e ela entra na transcrição ---------- */
 function tarefasDaReuniao(){return extrair().filter(x=>x.tipo==='Tarefa').map(x=>({id:'Esta reunião',t:x.titulo,desc:x.desc,quem:x.quem||'',pz:x.prazo||'',st:'afazer',asId:'',assunto:'',ts:mmss(x.ts),falou:'',reuniao:''}))}
 function perguntarAura(txt){
- const r=AURA.responder(txt,{extras:tarefasDaReuniao()});
+ const r=AURA.responder(txt,{extras:tarefasDaReuniao(),quem:S.falante,transcricao:S.linhas.filter(l=>!l.aura&&!l.pergunta).map(l=>({quem:l.quem,txt:l.txt}))});
  S.linhas.push({t:Date.now()-S.inicio,quem:'AURA',txt:r.texto,aura:1,refs:r.refs.map(x=>({id:x.id,t:x.t,quem:x.quem,pz:x.pz,st:x.st,ts:x.ts,reuniao:x.reuniao}))});salvar();
  /* enquanto ela fala o microfone não transcreve, para ela não ouvir a própria voz */
  S.auraFalando=true;try{S.rec&&S.rec.stop()}catch(e){}
@@ -243,7 +243,7 @@ const palavras=()=>S.linhas.reduce((n,l)=>n+l.txt.split(/\s+/).filter(Boolean).l
 function pintarTr(){
  const b=$('#pbody'),fim=b.scrollHeight-b.scrollTop-b.clientHeight<40;
  b.innerHTML=(S.linhas.length||S.interim?S.linhas.map((l,i)=>l.aura?`<div class="line aura"><code>${mmss(l.t)}</code><div><b>AURA · respondeu em voz</b><p>${esc(l.txt)}</p>${l.refs&&l.refs.length?`<div class="arefs"><small>Tarefas usadas na resposta</small>${l.refs.map(x=>`<span class="aref"><b>${esc(x.id)} · ${esc(x.t)}</b><em>${esc(x.quem||'sem responsável')} · ${x.st==='concluida'?'concluída':x.pz?'prazo '+br(x.pz):'sem prazo'}${x.ts?' · '+esc(x.ts):''}</em></span>`).join('')}</div>`:''}</div></div>`:`<div class="line"><code>${mmss(l.t)}</code><div><b>${esc(l.quem)}</b><p contenteditable="true" spellcheck="false" data-i="${i}" title="Clique para corrigir">${marcar(esc(l.txt))}</p></div></div>`).join('')+(S.interim?`<div class="line int"><code>${mmss(Date.now()-S.inicio)}</code><div><b>${esc(S.falante)}</b><p>${esc(S.interim)}…</p></div></div>`:'')
-  :`<div class="empty">${SR?'Fale normalmente. O texto aparece aqui em poucos segundos.<br><br>Experimente: <i>“Fica decidido que a campanha começa segunda. Carla, você prepara as artes até sexta.”</i><br><br>Para perguntar à IA, diga o nome dela: <i>“AURA, qual o prazo definido para entender o motivo do atraso do iFood?”</i> Ela responde em voz alta.':'Este navegador não transcreve. Abra no Chrome ou no Edge.'}</div>`);
+  :`<div class="empty">${SR?'Fale normalmente. O texto aparece aqui em poucos segundos.<br><br>Experimente: <i>“Fica decidido que a campanha começa segunda. Carla, você prepara as artes até sexta.”</i><br><br>A AURA ouve tudo. Para falar com ela, diga o nome: <i>“Bom dia, AURA!”</i>, <i>“AURA, o que foi decidido?”</i> ou <i>“AURA, qual o prazo definido para entender o motivo do atraso do iFood?”</i> Ela responde em voz alta.':'Este navegador não transcreve. Abra no Chrome ou no Edge.'}</div>`);
  b.querySelectorAll('p[data-i]').forEach(p=>p.onblur=()=>{const i=+p.dataset.i;const t=p.innerText.trim();if(t&&t!==S.linhas[i].txt){S.linhas[i].txt=t;S.linhas[i].editada=1;salvar();toast('Trecho corrigido')}});
  if(fim)b.scrollTop=b.scrollHeight;
  $('#pfoot').innerHTML=`<span class="stats">${S.linhas.length} trechos · ${palavras()} palavras${S.reinicios?` · reconectou ${S.reinicios}x`:''}</span><button class="btng" id="cp">${ic('copy')}Copiar</button><button class="btng" id="dl">${ic('down')}Baixar</button>`;
