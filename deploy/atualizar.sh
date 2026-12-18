@@ -50,6 +50,11 @@ dados = {
 tmp = arq + ".tmp"; json.dump(dados, open(tmp, "w"), ensure_ascii=False, indent=1); os.replace(tmp, arq)
 PY
 chmod 644 "$STATE_DIR/versao.json"
+# vozes grátis da AURA (edge-tts e Piper): instala uma vez, fora deste processo, para não atrasar a atualização
+if [ ! -x "$STATE_DIR/venv/bin/edge-tts" ] && [ ! -f "$STATE_DIR/.voz-tentou-$(date +%F)" ] && command -v systemd-run >/dev/null; then
+  touch "$STATE_DIR/.voz-tentou-$(date +%F)"
+  systemd-run --quiet --no-block --unit="meet-voz-$(date +%s)" bash -c "bash '$APP_DIR/deploy/instalar-voz.sh' >> '$STATE_DIR/voz-instalacao.log' 2>&1" || true
+fi
 # a API (meet-api.py) só carrega código novo ao reiniciar: reinicia quando o arquivo mudou
 API_HASH="$(sha1sum "$APP_DIR/deploy/meet-api.py" | cut -c1-40)"
 if [ "$(cat "$STATE_DIR/api.hash" 2>/dev/null)" != "$API_HASH" ] && command -v systemctl >/dev/null; then
