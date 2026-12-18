@@ -281,7 +281,8 @@ function criarVideos(){
  if(videoWrap)return videoWrap;
  videoWrap=document.createElement('div');videoWrap.className='aura-videos';videoWrap.dataset.clipe='';
  videoEls=[0,1].map(()=>{const v=document.createElement('video');
-  v.className='aura-cam aura-video';v.muted=true;v.playsInline=true;v.loop=true;v.preload='auto';
+  v.className='aura-cam aura-video';v.muted=true;v.defaultMuted=true;v.autoplay=true;v.playsInline=true;v.loop=true;v.preload='auto';
+  v.setAttribute('muted','');v.setAttribute('playsinline','');v.setAttribute('autoplay','');
   v.poster='aura/aura-foto.jpg';v.setAttribute('aria-label','Câmera da AURA');
   v.addEventListener('error',()=>{if(v.classList.contains('ativa'))videoWrap.classList.add('sem-video')});
   videoWrap.appendChild(v);return v});
@@ -301,17 +302,23 @@ function escolherVideo(){
  return um(opcoes.length?opcoes:lista)}
 function trocarVideo(nome){
  if(!nome||!A.cam)return;
- criarVideos();A.video=nome;A.videoEstado=categoriaVideo();videoWrap.dataset.clipe=nome;
+ montarVideos();A.video=nome;A.videoEstado=categoriaVideo();videoWrap.dataset.clipe=nome;
  const atual=videoEls[videoAtivo],proximo=videoEls[1-videoAtivo];
  if(proximo.dataset.clipe!==nome){proximo.dataset.clipe=nome;proximo.src='aura/videos/'+nome+'.mp4';proximo.load()}
- const ativar=()=>{if(A.video!==nome)return;
+ /* mostra já (poster/primeiro quadro) e toca: esperar o canplay deixava o quadro escuro
+    quando a sala redesenhava e o carregamento era interrompido ao mover o elemento */
+ let ativado=false;
+ const ativar=()=>{if(ativado||A.video!==nome)return;ativado=true;
   proximo.classList.add('ativa');atual.classList.remove('ativa');videoAtivo=1-videoAtivo;
   videoWrap.classList.remove('sem-video');
   setTimeout(()=>{if(!atual.classList.contains('ativa'))atual.pause()},550)};
- const tocarVideo=()=>{const pr=proximo.play();if(pr&&pr.catch)pr.catch(()=>{})};
- if(proximo.readyState>=2){tocarVideo();ativar()}
- else{proximo.addEventListener('canplay',()=>{tocarVideo();ativar()},{once:true});
-  setTimeout(()=>{if(proximo.readyState>=2){tocarVideo();ativar()}},800)}}
+ const tocarVideo=()=>{if(A.video!==nome||!A.cam)return;proximo.muted=true;
+  const pr=proximo.play();if(pr&&pr.catch)pr.catch(()=>{})};
+ ativar();tocarVideo();
+ proximo.addEventListener('canplay',tocarVideo,{once:true});
+ proximo.addEventListener('loadeddata',tocarVideo,{once:true});
+ [800,2000,4000].forEach(ms=>setTimeout(()=>{if(A.video!==nome||!A.cam)return;
+  if(proximo.paused){if(proximo.readyState===0)proximo.load();tocarVideo()}},ms))}
 function agendarVideo(){
  clearTimeout(videoTimer);videoTimer=null;
  if(!A.cam||!naSala()||A.estado==='rindo')return;
@@ -322,7 +329,10 @@ function sincronizarVideo(){
  if(!montarVideos())return;
  const cat=categoriaVideo();
  if(A.videoEstado!==cat||!A.video){trocarVideo(escolherVideo());agendarVideo()}
- else{const ativo=videoEls[videoAtivo];if(ativo&&ativo.paused){const pr=ativo.play();if(pr&&pr.catch)pr.catch(()=>{})}
+ else{const ativo=videoEls[videoAtivo];
+  if(ativo&&ativo.dataset.clipe!==A.video)trocarVideo(A.video);
+  else if(ativo){ativo.classList.add('ativa');videoWrap.classList.remove('sem-video');
+   if(ativo.paused){ativo.muted=true;const pr=ativo.play();if(pr&&pr.catch)pr.catch(()=>{})}}
   if(!videoTimer)agendarVideo()}}
 function definirEstado(novo){A.estado=novo;sincronizarVideo()}
 /* desligada por alguém, ela não liga de novo sozinha (até ligarem de novo ou marcarem no menu) */
@@ -402,8 +412,15 @@ function transHtml(){return log().map(x=>x.fala?`<li><div class="trm"><b>${escH(
 /* redesenha só o painel da IA e o quadro da AURA (sem mexer no resto da tela) */
 function atualizar(novo){
  if(!naSala())return;
- /* a AURA aparece como participante: microfone fechado, e aberto só enquanto fala */
- document.querySelectorAll('.tile.ai').forEach(t=>{if(typeof aiTile==='function')t.outerHTML=aiTile()});
+ /* a AURA aparece como participante: microfone fechado, e aberto só enquanto fala.
+    Com a câmera ligada, atualiza o quadro no lugar: trocar o HTML inteiro movia o
+    elemento de vídeo de nó e o navegador pausava/interrompia o carregamento do clipe. */
+ document.querySelectorAll('.tile.ai').forEach(t=>{
+  if(A.cam&&t.querySelector('.aura-video-slot')){
+   t.classList.toggle('fala',falando);t.classList.toggle('talk',falando);t.classList.add('cam');
+   const nm=t.querySelector('.tname');
+   if(nm)nm.innerHTML=(falando?'<i class="tspk"><b></b><b></b><b></b></i>':`<i class="tmute" title="Microfone fechado">${typeof ic==='function'?ic('micoff',11):''}</i>`)+'AURA';
+  }else if(typeof aiTile==='function')t.outerHTML=aiTile()});
  if(A.cam){sincronizarVideo();animar();const t=performance.now();document.querySelectorAll('canvas.aura-cam').forEach(c=>desenhar(c,t))}else sincronizarVideo()
  if(typeof sideBar==='function'&&document.querySelector('.vaura'))try{sideBar()}catch(e){}
  const p=document.querySelector('.aipan');
@@ -418,7 +435,8 @@ window.AURA._estado=A;window.AURA._ligarAnalisador=ligarAnalisador;window.AURA._
 const css=document.createElement('style');css.textContent=`
 .tile.ai canvas.aura-cam{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#2a2420}
 .tile.ai .aura-video-slot{position:absolute;inset:0;display:block}
-.tile.ai .aura-videos{position:absolute;inset:0;z-index:1;background:#2a2420}
+.tile.ai .aura-videos{position:absolute;inset:0;z-index:1}
+.tile.ai .tname{z-index:2}
 .tile.ai .aura-videos.sem-video{display:none}
 .tile.ai video.aura-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .45s ease}
 .tile.ai video.aura-video.ativa{opacity:1}
