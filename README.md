@@ -38,7 +38,7 @@ O que você muda fica guardado só no seu navegador. Para voltar ao começo, use
 - **Setor trancado:** só os cargos escolhidos nas configurações do setor podem entrar.
 - **Reunião Geral:** a IA lê a transcrição e encaminha cada assunto para o setor responsável. Alguém confirma antes de o assunto ir para o setor.
 - **Link de convite:** a pessoa entra sem conta, só informando o nome. Convidados não veem a memória nem as tarefas da empresa.
-- **AURA, como a Alexa.** Ela ouve a reunião o tempo todo enquanto o microfone da pessoa estiver ligado (sem precisar clicar em nada), e tudo o que é falado entra na transcrição de todos da sala. Quando alguém fala o nome dela, ela responde em voz alta e **todos da sala ouvem**: cumprimenta de volta (“Bom dia, AURA!”), agradece, diz o que foi decidido ou falado na reunião (lendo a transcrição) e responde sobre tarefas, prazos e responsáveis, mostrando as tarefas usadas. Convidados não recebem dados das tarefas. No protótipo as respostas vêm de regras simples; no produto quem responde é o Claude.
+- **AURA, como a Alexa.** Ela ouve a reunião o tempo todo enquanto o microfone da pessoa estiver ligado (sem precisar clicar em nada), e tudo o que é falado entra na transcrição de todos da sala. Quando alguém fala o nome dela, ela responde em voz alta e **todos da sala ouvem**: cumprimenta de volta (“Bom dia, AURA!”), agradece, conta piada, ri junto quando o pessoal ri (no máximo uma vez a cada 45 s), diz o que foi decidido ou falado na reunião (lendo a transcrição) e responde sobre tarefas, prazos e responsáveis, mostrando as tarefas usadas. Convidados não recebem dados das tarefas. No protótipo as respostas vêm de regras simples; no produto quem responde é o Claude.
 - **A IA não pode ser pausada.** Todos são avisados ao entrar de que a reunião é transcrita.
 - **Configurações:** há as configurações da conta e as configurações de cada setor.
 
@@ -67,7 +67,7 @@ A voz é gerada no servidor e tocada para todos da sala. Por padrão é **gráti
 
 As duas são instaladas sozinhas: o `atualizar.sh` roda `deploy/instalar-voz.sh` uma vez (o registro fica em `/var/lib/meet/voz-instalacao.log`). Para instalar na hora: `sudo bash /opt/meet/deploy/instalar-voz.sh`.
 
-Para trocar a voz, crie `/etc/meet/aura.env` com, por exemplo, `EDGE_VOZ=pt-BR-AntonioNeural` (voz masculina). Não precisa reiniciar nada.
+A voz sai um pouco mais aguda e doce (`EDGE_TOM=+8Hz`). Para ajustar, crie `/etc/meet/aura.env` com, por exemplo, `EDGE_TOM=+12Hz` (mais doce), `EDGE_RITMO=-5%` (mais calma) ou `EDGE_VOZ=pt-BR-AntonioNeural` (voz masculina). Não precisa reiniciar nada.
 
 Opcional e pago: com `GEMINI_API_KEY=sua-chave` no mesmo arquivo, a AURA usa a voz do Gemini primeiro (`GEMINI_TTS_VOZ=Kore`).
 

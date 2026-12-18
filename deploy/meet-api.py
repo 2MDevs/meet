@@ -43,6 +43,7 @@ def config():
          "GEMINI_TTS_MODEL": os.environ.get("GEMINI_TTS_MODEL", "gemini-3.8-flash-tts"),
          "GEMINI_TTS_VOZ": os.environ.get("GEMINI_TTS_VOZ", "Kore"),
          "EDGE_VOZ": os.environ.get("EDGE_VOZ", "pt-BR-FranciscaNeural"),
+         "EDGE_TOM": os.environ.get("EDGE_TOM", "+8Hz"), "EDGE_RITMO": os.environ.get("EDGE_RITMO", "+0%"),
          "PIPER_VOZ": os.environ.get("PIPER_VOZ", "pt_BR-faber-medium")}
     try:
         for linha in open(ENV_FILE, encoding="utf-8"):
@@ -60,7 +61,7 @@ def voz_gemini(texto, c):
     """Devolve os bytes do WAV com a voz do Gemini, ou None se não houver chave ou der erro."""
     if not c["GEMINI_API_KEY"]: return None, "sem chave"
     corpo = {"contents": [{"role": "user", "parts": [{"text": texto,
-               "speech_metadata": {"style": "assistente corporativa, voz calma, clara e profissional, português do Brasil"}}]}],
+               "speech_metadata": {"style": "assistente simpática e meiga, voz doce, sorridente e acolhedora, português do Brasil"}}]}],
              "generationConfig": {"responseModalities": ["AUDIO"], "speechConfig": {"voiceConfig": {"voice": c["GEMINI_TTS_VOZ"]}}}}
     req = urllib.request.Request(
         f"{os.environ.get('GEMINI_BASE', 'https://generativelanguage.googleapis.com')}/v1beta/models/{c['GEMINI_TTS_MODEL']}:generateContent",
@@ -94,7 +95,7 @@ def voz_edge(texto, c):
     exe = VENV + "/bin/edge-tts"
     if not os.path.exists(exe): return None, "edge-tts não instalado"
     saida = tempfile.mktemp(suffix=".mp3")
-    return rodar([exe, "--voice", c["EDGE_VOZ"], "--rate=+5%", "--text", texto, "--write-media", saida], saida, 25)
+    return rodar([exe, "--voice", c["EDGE_VOZ"], f"--rate={c['EDGE_RITMO']}", f"--pitch={c['EDGE_TOM']}", "--text", texto, "--write-media", saida], saida, 25)
 
 def voz_piper(texto, c):
     py = VENV + "/bin/python"
@@ -137,7 +138,8 @@ def publicar(d, ip):
     with aura_trava:
         if agora - limite_ip.get(ip, 0) < 2: return 429, {"erro": "aguarde um instante"}
         limite_ip[ip] = agora
-    audio, ext, motor, erros = gerar_voz(texto)
+    fala = str(d.get("fala") or texto).strip()[:900]
+    audio, ext, motor, erros = gerar_voz(fala)
     refs = d.get("refs") if isinstance(d.get("refs"), list) else []
     ev = {"sala": sala, "quem": str(d.get("quem", ""))[:60], "pergunta": str(d.get("pergunta", ""))[:400], "texto": texto,
           "refs": [{k: str(r.get(k, ""))[:120] for k in ("id", "t", "quem", "pz", "st", "asId", "ts")} for r in refs[:4] if isinstance(r, dict)],
