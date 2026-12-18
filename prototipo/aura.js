@@ -269,12 +269,14 @@ function toast2(m){if(typeof toast==='function')toast(m)}
    Ela se comporta como uma participante: mutada ouvindo, concordando e se distraindo de leve;
    pensando/anotando enquanto procura a resposta; falando e explicando quando desmuta; rindo junto.
    Os clipes são mudos (a voz continua sendo a do servidor/navegador) e trocam com crossfade. */
+/* loops sem emenda sobre cenário fixo: webcam parada, ela centralizada, só ela se mexe;
+   cada loop começa e termina no mesmo ponto, então a troca não mostra corte */
 const CLIPES={
- ouvindo:['01-neutro-ouvindo','07-sorriso-doce-boca-fechada','10-gesto-de-cabeca-concordando'],
- distraida:['02-mexendo-no-cabelo','04-virando-o-pescoco-perfil-3-4','09-virando-o-pescoco-esquerda','11-sorrindo-de-canto'],
- pensando:['06-pensativa-tomando-nota','12-escrevendo-sintese'],
- falando:['03-falando-sorriso-leve','08-falando-explicando'],
- rindo:['05-rindo-divertida']};
+ ouvindo:['loop-ouvindo','loop-concordando'],
+ distraida:['loop-distraida'],
+ pensando:['loop-pensando'],
+ falando:['loop-falando'],
+ rindo:['loop-rindo']};
 const ehRisada=t=>/^(ha|he|ra)/.test(N(t).trim())&&risada(t);
 let videoWrap=null,videoEls=[],videoAtivo=0,videoTimer=null;
 function criarVideos(){
@@ -297,21 +299,21 @@ const categoriaVideo=()=>A.estado==='pensando'?'pensando':A.estado==='falando'?'
 function escolherVideo(){
  const cat=categoriaVideo();
  let lista=CLIPES[cat];
- if(cat==='ouvindo')lista=A.interim?['10-gesto-de-cabeca-concordando','01-neutro-ouvindo']:(Math.random()<0.18?CLIPES.distraida:CLIPES.ouvindo);
+ if(cat==='ouvindo')lista=A.interim?['loop-concordando']:(Math.random()<0.15?CLIPES.distraida:CLIPES.ouvindo);
  const opcoes=lista.filter(x=>x!==A.video);
  return um(opcoes.length?opcoes:lista)}
 function trocarVideo(nome){
  if(!nome||!A.cam)return;
  montarVideos();A.video=nome;A.videoEstado=categoriaVideo();videoWrap.dataset.clipe=nome;
  const atual=videoEls[videoAtivo],proximo=videoEls[1-videoAtivo];
- if(proximo.dataset.clipe!==nome){proximo.dataset.clipe=nome;proximo.src='aura/videos/'+nome+'.mp4';proximo.load()}
+ if(proximo.dataset.clipe!==nome){proximo.dataset.clipe=nome;proximo.src='aura/videos/'+nome+'.mp4';proximo.load()}try{proximo.currentTime=0}catch(e){}
  /* mostra já (poster/primeiro quadro) e toca: esperar o canplay deixava o quadro escuro
     quando a sala redesenhava e o carregamento era interrompido ao mover o elemento */
  let ativado=false;
  const ativar=()=>{if(ativado||A.video!==nome)return;ativado=true;
   proximo.classList.add('ativa');atual.classList.remove('ativa');videoAtivo=1-videoAtivo;
   videoWrap.classList.remove('sem-video');
-  setTimeout(()=>{if(!atual.classList.contains('ativa'))atual.pause()},550)};
+  setTimeout(()=>{if(!atual.classList.contains('ativa'))atual.pause()},1300)};
  const tocarVideo=()=>{if(A.video!==nome||!A.cam)return;proximo.muted=true;
   const pr=proximo.play();if(pr&&pr.catch)pr.catch(()=>{})};
  ativar();tocarVideo();
@@ -321,8 +323,8 @@ function trocarVideo(nome){
   if(proximo.paused){if(proximo.readyState===0)proximo.load();tocarVideo()}},ms))}
 function agendarVideo(){
  clearTimeout(videoTimer);videoTimer=null;
- if(!A.cam||!naSala()||A.estado==='rindo')return;
- const espera=A.estado==='falando'?5200:A.estado==='pensando'?6500:8000+Math.random()*5000;
+ if(!A.cam||!naSala()||categoriaVideo()!=='ouvindo')return;
+ const espera=12000+Math.random()*6000;
  videoTimer=setTimeout(()=>{videoTimer=null;if(A.cam&&naSala()){trocarVideo(escolherVideo());agendarVideo()}},espera)}
 function sincronizarVideo(){
  if(!A.cam||!naSala()){clearTimeout(videoTimer);videoTimer=null;videoEls.forEach(v=>v.pause());return}
@@ -438,7 +440,7 @@ const css=document.createElement('style');css.textContent=`
 .tile.ai .aura-videos{position:absolute;inset:0;z-index:1}
 .tile.ai .tname{z-index:2}
 .tile.ai .aura-videos.sem-video{display:none}
-.tile.ai video.aura-video{display:block;transform:none;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .45s ease}
+.tile.ai video.aura-video{display:block;transform:none;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.2s ease}
 .tile.ai video.aura-video.ativa{opacity:1}
 .tile.ai.cam{background:#2a2420}
 .aura-mfoto{display:flex;justify-content:center;margin:4px 0 8px}.aura-mfoto img{width:120px;height:120px;object-fit:cover;object-position:50% 25%;border-radius:50%}
