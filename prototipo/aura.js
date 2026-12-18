@@ -260,7 +260,9 @@ function transHtml(){return log().map(x=>x.fala?`<li><div class="trm"><b>${escH(
 /* redesenha só o painel da IA e o quadro da AURA (sem mexer no resto da tela) */
 function atualizar(novo){
  if(!naSala())return;
- const t=document.querySelector('.tile.ai');if(t)t.classList.toggle('fala',A.estado==='falando');
+ /* a AURA aparece como participante: microfone fechado, e aberto só enquanto fala */
+ document.querySelectorAll('.tile.ai').forEach(t=>{if(typeof aiTile==='function')t.outerHTML=aiTile()});
+ if(typeof sideBar==='function'&&document.querySelector('.vaura'))try{sideBar()}catch(e){}
  const p=document.querySelector('.aipan');
  if(p&&typeof aiPanel==='function'){const y=p.querySelector('.aibody')?p.querySelector('.aibody').scrollTop:0;p.outerHTML=aiPanel();const b=document.querySelector('.aipan .aibody');
   if(b)b.scrollTop=novo&&S.aitab==='trans'?b.scrollHeight:y}
