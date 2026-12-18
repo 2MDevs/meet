@@ -2,7 +2,8 @@
 """API mínima do site (só biblioteca padrão do Python).
 GET  /api/versao                 -> estado da atualização (versao.json)
 POST /api/atualizar              -> verifica o GitHub agora e atualiza se houver novidade
-POST /api/aura/falar             -> a AURA respondeu: gera a voz (Gemini TTS) e avisa todos da sala
+POST /api/aura/falar             -> a AURA respondeu: gera a voz e avisa todos da sala
+POST /api/sala/fala              -> uma fala transcrita entra na transcrição de todos da sala
 GET  /api/aura/eventos?sala=X&desde=N -> respostas da AURA na sala depois do número N
 GET  /api/aura/audio/<id>.mp3|wav -> o áudio de uma resposta
 Escuta só em 127.0.0.1; o nginx repassa /api/ para cá.
@@ -120,7 +121,7 @@ def gerar_voz(texto):
 
 eventos, aura_trava, aura_seq = {}, threading.Lock(), [int(time.time() * 1000) % 10**9]
 limite_ip = {}
-MAX_SALA, MAX_AUDIOS = 40, 60
+MAX_SALA, MAX_AUDIOS = 200, 60
 
 def limpar_audios():
     try:
@@ -140,7 +141,7 @@ def publicar(d, ip):
     refs = d.get("refs") if isinstance(d.get("refs"), list) else []
     ev = {"sala": sala, "quem": str(d.get("quem", ""))[:60], "pergunta": str(d.get("pergunta", ""))[:400], "texto": texto,
           "refs": [{k: str(r.get(k, ""))[:120] for k in ("id", "t", "quem", "pz", "st", "asId", "ts")} for r in refs[:4] if isinstance(r, dict)],
-          "hora": time.strftime("%H:%M", time.localtime(agora)), "audio": None, "voz": motor}
+          "hora": time.strftime("%H:%M", time.localtime(agora)), "audio": None, "voz": motor, "tipo": "aura"}
     with aura_trava:
         aura_seq[0] += 1; ev["id"] = aura_seq[0]
         if audio:
@@ -150,6 +151,22 @@ def publicar(d, ip):
         lst = eventos.setdefault(sala, []); lst.append(ev); del lst[:-MAX_SALA]
     if audio: limpar_audios()
     return 200, {**ev, **({"erros_voz": erros} if erros else {})}
+
+limite_fala = {}
+def publicar_fala(d, ip):
+    """Uma fala transcrita no navegador de alguém: entra na transcrição de todos da sala (a AURA lê)."""
+    sala = re.sub(r"[^a-z0-9_-]", "", str(d.get("sala", "")).lower())[:40]
+    txt = str(d.get("txt", "")).strip()[:600]
+    if not sala or not txt: return 400, {"erro": "faltou a sala ou o texto"}
+    agora = time.time()
+    with aura_trava:
+        if agora - limite_fala.get(ip, 0) < 0.4: return 429, {"erro": "aguarde um instante"}
+        limite_fala[ip] = agora
+        aura_seq[0] += 1
+        ev = {"tipo": "fala", "id": aura_seq[0], "sala": sala, "quem": str(d.get("quem", ""))[:60], "txt": txt,
+              "hora": time.strftime("%H:%M", time.localtime(agora))}
+        lst = eventos.setdefault(sala, []); lst.append(ev); del lst[:-MAX_SALA]
+    return 200, ev
 
 class H(BaseHTTPRequestHandler):
     def _json(self, code, dados):
@@ -181,14 +198,14 @@ class H(BaseHTTPRequestHandler):
         self._json(404, {"erro": "não encontrado"})
     def do_POST(self):
         p = self.path.split("?")[0]
-        if p == "/api/aura/falar":
+        if p in ("/api/aura/falar", "/api/sala/fala"):
             try:
                 n = int(self.headers.get("Content-Length") or 0)
                 if n > 20000: return self._json(413, {"erro": "grande demais"})
                 d = json.loads(self.rfile.read(n) or b"{}")
             except Exception: return self._json(400, {"erro": "JSON inválido"})
             ip = self.headers.get("X-Real-IP") or self.client_address[0]
-            return self._json(*publicar(d if isinstance(d, dict) else {}, ip))
+            return self._json(*(publicar if p == "/api/aura/falar" else publicar_fala)(d if isinstance(d, dict) else {}, ip))
         if p != "/api/atualizar": return self._json(404, {"erro": "não encontrado"})
         with trava:
             espera = INTERVALO - (time.time() - ultimo[0])
