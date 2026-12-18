@@ -36,6 +36,7 @@ O que você muda fica guardado só no seu navegador. Para voltar ao começo, use
   - memória do setor;
   - lista de assuntos que abre e fecha.
 - **Setor trancado:** só os cargos escolhidos nas configurações do setor podem entrar.
+- **Chamados entre setores:** no Kanban tem a aba **Chamados**. Qualquer setor abre um chamado para outro (botão *Solicitar chamado*). O Geral vê todos; o setor marcado vê no Kanban dele e precisa **aceitar**. Se tiver dúvida, abre uma conversa e o chamado fica **parado** até a dúvida ser resolvida. Depois o setor finaliza.
 - **Reunião Geral:** a IA lê a transcrição e encaminha cada assunto para o setor responsável. Alguém confirma antes de o assunto ir para o setor.
 - **Link de convite:** a pessoa entra sem conta, só informando o nome. Convidados não veem a memória nem as tarefas da empresa.
 - **AURA, como a Alexa.** Ela ouve a reunião o tempo todo enquanto o microfone da pessoa estiver ligado (sem precisar clicar em nada), e tudo o que é falado entra na transcrição de todos da sala. Quando alguém fala o nome dela, ela responde em voz alta e **todos da sala ouvem**: cumprimenta de volta (“Bom dia, AURA!”), agradece, conta piada, ri junto quando o pessoal ri (no máximo uma vez a cada 45 s), diz o que foi decidido ou falado na reunião (lendo a transcrição) e responde sobre tarefas, prazos e responsáveis, mostrando as tarefas usadas. Convidados não recebem dados das tarefas. No protótipo as respostas vêm de regras simples; no produto quem responde é o Claude.

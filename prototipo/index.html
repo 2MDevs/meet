@@ -637,6 +637,18 @@ label.cbtn{cursor:pointer}
 .crumb{color:var(--ink3);font-size:14px}.crumb::after{content:'/';margin-left:8px;color:#D4D4D8}
 .ham{display:none;border:0;background:transparent;width:36px;height:36px;border-radius:10px;place-items:center;cursor:pointer;color:var(--ink)}
 .seg{display:inline-flex;background:#EDEDF0;border-radius:999px;padding:3px}.seg button{border:0;background:transparent;border-radius:999px;padding:6px 14px;font:inherit;font-size:13px;cursor:pointer;color:var(--ink2)}.seg button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.chcard{text-align:left;background:#fff;border:1px solid #E7E7EA;border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:6px;cursor:pointer;font:inherit;color:inherit}.chcard:hover{border-color:#C9C9CF}
+.segn{font-size:11px;font-weight:600;background:#F0642F;color:#fff;border-radius:99px;padding:0 6px;margin-left:2px}
+.chcard b{font-size:14px}.chcard.duv{border-color:#FCD34D;background:#FFFBEB}
+.chrota{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12px;color:var(--ink2)}.chrota .stg{white-space:nowrap}
+.chst{display:inline-flex;align-items:center;gap:4px;align-self:flex-start;font-size:11px;font-weight:600;border-radius:99px;padding:2px 8px;background:#F4F4F5;color:#3F3F46;white-space:nowrap}.chst.aberto{background:#FEF2F2;color:#B91C1C}.chst.duvida{background:#FEF3C7;color:#92400E}.chst.andamento{background:#EFF6FF;color:#1D4ED8}.chst.concluido{background:#ECFDF5;color:#047857}
+.chmeta{font-size:12px;color:#8A8A94;display:flex;justify-content:space-between;gap:6px}
+.chdesc{background:#F7F7F8;border-radius:12px;padding:10px 12px;font-size:14px;margin:8px 0;white-space:pre-wrap}
+.chpar{background:#FFFBEB;border:1px solid #FCD34D;color:#92400E;border-radius:12px;padding:8px 12px;font-size:13px;margin:8px 0}
+.chchat{display:flex;flex-direction:column;gap:8px;margin:10px 0;max-height:260px;overflow:auto}
+.chmsg{max-width:85%;background:#F4F4F5;border-radius:12px 12px 12px 4px;padding:8px 10px;font-size:14px;align-self:flex-start}.chmsg small{display:block;color:#6B6B74;font-size:11px;margin-bottom:2px}
+.chmsg.eu{align-self:flex-end;background:#141416;color:#fff;border-radius:12px 12px 4px 12px}.chmsg.eu small{color:#B4B4BC}
+.chsend{display:flex;gap:8px;align-items:flex-end}.chsend textarea{flex:1;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font:inherit;font-size:14px;resize:vertical}
 .stg{font-size:11px;background:#F4F4F5;border-radius:99px;padding:1px 7px;color:var(--ink2)}
 .lockpg{max-width:480px;margin:12vh auto 0;text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--ink)}
 .encit{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:14px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;margin:10px 0}
@@ -909,6 +921,7 @@ const P={
  x:'<path d="M6 6l12 12M18 6L6 18"/>',check:'<path d="M5 12l5 5 9-10"/>',search:'<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>',
  hand:'<path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V11M11 10V4.5a1.5 1.5 0 0 1 3 0V11M14 10.5V6a1.5 1.5 0 0 1 3 0v8a6 6 0 0 1-6 6h-1a6 6 0 0 1-5-2.7L3.3 14a1.5 1.5 0 0 1 2.4-1.8L8 15"/>',
  lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',right:'<path d="M9 6l6 6-6 6"/>',cal:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',route:'<circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.5"/>',
+ ticket:'<path d="M4 7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v3a2 2 0 0 0 0 4v3a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-3a2 2 0 0 0 0-4z"/><path d="M14 5v14" stroke-dasharray="2 2"/>',
  trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>'
 };
 const ic=(n,s)=>`<svg class="i" viewBox="0 0 24 24" ${s?`style="width:${s}px;height:${s}px"`:''} aria-hidden="true">${P[n]||''}</svg>`;
@@ -1231,11 +1244,17 @@ function seed(){return{
   {id:'e2',ts:'00:18:40',t:'Campanha de Natal',sug:'mkt',st:null},
   {id:'e3',ts:'00:25:02',t:'Aumento do custo da mussarela',sug:'fin',st:null},
   {id:'e4',ts:'00:31:30',t:'Interessado em loja em Campinas',sug:'exp',st:null}],
+ chamados:CH_SEED(),
  reunioes:[{id:'r1',setor:'mkt',t:'Alinhamento da campanha',quando:'2026-12-08T10:00',conv:1,cod:'MKT4-7Q2X'}],
  chats:[{id:'c2',setor:'geral',t:'Sazonal e atrasos',msgs:[]},{id:'c1',setor:'geral',t:'Resumo da semana passada',msgs:[]}],chatId:null,
  eng:{cl:73,gpt:21,gem:52,mem:34},barra:'A',timer:null
 }}
-function load(){try{const j=JSON.parse(localStorage.getItem('hm-proto-v7')||'null');DB=j&&j.v===7?j:seed()}catch(e){DB=seed()}}
+function CH_SEED(){return [
+  {id:'CH-04',de:'mkt',para:'ops',t:'Fotos das pizzas do sazonal nas lojas',d:'Precisamos de fotos de cada pizza do Cardápio Sazonal feitas nas 3 lojas-piloto, para o kit de comunicação.',st:'aberto',por:'Carla (ex.)',quando:'16/12 09:40',pz:'2026-12-20',msgs:[]},
+  {id:'CH-03',de:'ops',para:'fin',t:'Verba para caixas térmicas novas',d:'As caixas térmicas das motos da L. Norte estão quebrando. Pedimos verba para trocar.',st:'duvida',antes:'aberto',pausa:'16/12 11:05',por:'Bruno (ex.)',quando:'15/12 17:20',pz:'',msgs:[{de:'fin',nome:'Diego (ex.)',txt:'Quantas caixas são e qual o valor de cada uma? Sem isso não consigo aprovar.',h:'16/12 11:05'}]},
+  {id:'CH-02',de:'exp',para:'mkt',t:'Material de apresentação para Sorocaba',d:'Apresentação da marca para o dono do ponto comercial em Sorocaba.',st:'andamento',por:'Ana (ex.)',quando:'12/12 10:15',pz:'2026-12-18',msgs:[]},
+  {id:'CH-01',de:'fin',para:'ops',t:'Enviar notas das compras de novembro',d:'Faltam as notas fiscais de compras de 2 lojas para fechar o mês.',st:'concluido',por:'Diego (ex.)',quando:'01/12 14:00',pz:'2026-12-05',fim:'04/12 16:30',msgs:[]}]}
+function load(){try{const j=JSON.parse(localStorage.getItem('hm-proto-v7')||'null');DB=j&&j.v===7?j:seed()}catch(e){DB=seed()}if(!DB.chamados)DB.chamados=CH_SEED();if(!DB.seq.ch)DB.seq.ch=4}
 function save(){try{localStorage.setItem('hm-proto-v7',JSON.stringify(DB))}catch(e){}}
 
 /* ---------- regras de acesso ---------- */
@@ -1265,7 +1284,7 @@ function sideBar(){const el=$('#side');if(!el)return;const s=SET(S.setor);
  const ppl=s.sala||[],live=S.tela==='live'&&L.setor===s.id&&!L.fim,ags=DB.reunioes.filter(r=>r.setor===s.id),encN=DB.enc.filter(e=>!e.st).length;
  const as=ASV(),open=S.asOpen!==false;
  el.innerHTML=`<div class="menuwrap"><button class="shd menubtn" onclick="event.stopPropagation();S.menu=S.menu==='setor'?null:'setor';render()" aria-haspopup="menu"><b>${esc(s.n)}</b>${s.trancado?ic('lock',13):''}${ic(S.menu==='setor'?'x':'down',15)}</button>
- ${S.menu==='setor'?`<div class="menu" role="menu"><button onclick="novaReuniao()">${ic('plus',14)} Nova reunião e link de convite</button><button onclick="novoAssunto()">${ic('proj',14)} Novo assunto</button><hr><button onclick="setorCfg('${s.id}')">${ic('gear',14)} Configurações do setor</button></div>`:''}</div>
+ ${S.menu==='setor'?`<div class="menu" role="menu"><button onclick="novaReuniao()">${ic('plus',14)} Nova reunião e link de convite</button><button onclick="novoAssunto()">${ic('proj',14)} Novo assunto</button><button onclick="novoChamado()">${ic('ticket',14)} Solicitar chamado</button><hr><button onclick="setorCfg('${s.id}')">${ic('gear',14)} Configurações do setor</button></div>`:''}</div>
  <div class="sbody">
  <div class="sgrp">Sala de reunião</div>
  <button class="vch ${live?'on':''}" onclick="enterLive()"><span class="vi">${ic('live',16)}</span><span class="vn">${s.geral?'Reunião Geral':'Sala do setor'}</span><span class="vc" title="Pessoas na sala">${ic('users',12)} ${ppl.length+(s.ouvindo||0)+(live?1:0)}</span></button>
@@ -1274,7 +1293,8 @@ function sideBar(){const el=$('#side');if(!el)return;const s=SET(S.setor);
  <button class="sadd" onclick="novaReuniao()">${ic('plus',13)} Nova reunião</button>
  <div class="sgrp">IA do setor</div>
  ${s.geral?`<button class="sit ${S.tela==='enc'?'on':''}" onclick="go(null,'enc')">${ic('route',16)}<span>Encaminhados pela IA</span>${encN?`<i class="scnt">${encN}</i>`:''}</button>`:''}
- ${TELAS7.map(([id,n,i])=>`<button class="sit ${S.tela===id?'on':''}" onclick="go(null,'${id}')">${ic(i,16)}<span>${id==='memoria'&&s.geral?'Memória da empresa':n}</span>${id==='gestao'&&TV().some(x=>!x.own&&x.st!=='concluida')?`<i class="scnt">${TV().filter(x=>!x.own&&x.st!=='concluida').length}</i>`:''}</button>`).join('')}
+ ${TELAS7.map(([id,n,i])=>`<button class="sit ${S.tela===id&&!(id==='kanban'&&S.kb==='chamados')?'on':''}" onclick="${id==='kanban'?"if(S.kb==='chamados')S.kb='tarefas';":''}go(null,'${id}')">${ic(i,16)}<span>${id==='memoria'&&s.geral?'Memória da empresa':n}</span>${id==='gestao'&&TV().some(x=>!x.own&&x.st!=='concluida')?`<i class="scnt">${TV().filter(x=>!x.own&&x.st!=='concluida').length}</i>`:''}</button>`).join('')}
+ <button class="sit ${S.tela==='kanban'&&S.kb==='chamados'?'on':''}" onclick="S.kb='chamados';go(null,'kanban')">${ic('ticket',16)}<span>Chamados</span>${chPend(s.id)?`<i class="scnt" title="Aguardando aceite">${chPend(s.id)}</i>`:''}</button>
  ${isAdmin()?`<div class="sgrp">Administração</div><button class="sit ${S.tela==='integ'?'on':''}" onclick="go(null,'integ')">${ic('gear',16)}<span>Integrações</span></button>`:''}
  <button class="sgrp tg" onclick="S.asOpen=${!open};render()" aria-expanded="${open}">${ic(open?'down':'right',12)} Assuntos <em>${as.length}</em><span class="grow"></span><i onclick="event.stopPropagation();novoAssunto()" title="Novo assunto" class="plusi">${ic('plus',13)}</i></button>
  ${open?as.map(a=>`<button class="sit as ${S.tela==='assunto'&&S.as===a.id?'on':''}" onclick="openAs('${a.id}')"><i class="sd st-${a.st}"></i><span>${esc(a.t)}${s.geral?`<small>${esc(SET(a.setor).n)}</small>`:''}</span>${a.ia?'<i class="iab">IA</i>':''}</button>`).join('')||'<p class="sideempty">Nenhum assunto ainda.</p>':''}
@@ -1318,8 +1338,56 @@ function desfazerEnc(id){const e=DB.enc.find(x=>x.id===id);if(e.as){DB.assuntos=
 
 /* ---------- kanban do setor ---------- */
 function kanban(){
- const tog=`<div class="seg" role="group" aria-label="Ver"><button aria-pressed="${S.kb!=='assuntos'}" onclick="S.kb='tarefas';render()">Tarefas</button><button aria-pressed="${S.kb==='assuntos'}" onclick="S.kb='assuntos';render()">Assuntos</button></div>`;
- return S.kb==='assuntos'?assuntosBoard(tog):tarefasBoard(tog)}
+ const tog=`<div class="seg" role="group" aria-label="Ver"><button aria-pressed="${S.kb!=='assuntos'}" onclick="S.kb='tarefas';render()">Tarefas</button><button aria-pressed="${S.kb==='assuntos'}" onclick="S.kb='assuntos';render()">Assuntos</button><button aria-pressed="${S.kb==='chamados'}" onclick="S.kb='chamados';render()">Chamados${chPend(S.setor)?` <span class="segn">${chPend(S.setor)}</span>`:''}</button></div>`;
+ return S.kb==='assuntos'?assuntosBoard(tog):S.kb==='chamados'?chamadosBoard(tog):tarefasBoard(tog)}
+
+/* ---------- chamados entre setores ---------- */
+const CH_COLS=[['aberto','Aguardando aceite','o setor marcado precisa aceitar'],['duvida','Em dúvida','parado até a dúvida ser resolvida'],['andamento','Em andamento','aceito pelo setor'],['concluido','Concluído','finalizado pelo setor']];
+const CH_NOME={aberto:'Aguardando aceite',duvida:'Parado · dúvida',andamento:'Em andamento',concluido:'Concluído'};
+const chOf=id=>DB.chamados.find(c=>c.id===id);
+const chVis=()=>DB.chamados.filter(c=>SET(c.de)&&SET(c.para)&&(SET(S.setor).geral||c.de===S.setor||c.para===S.setor));
+function chPend(setor){const g=SET(setor)&&SET(setor).geral;return DB.chamados.filter(c=>c.st==='aberto'&&(g||c.para===setor)).length}
+function agora(){const d=new Date();return String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}
+function chamadosBoard(tog){const s=SET(S.setor);
+ return phd('Chamados · '+esc(s.n),s.geral?'Pedidos de um setor para outro. Todo mundo vê aqui no Geral; o setor marcado também vê no Kanban dele e precisa aceitar.':`Chamados que ${esc(s.n)} abriu ou recebeu. Os recebidos precisam ser aceitos aqui.`,`<div class="row2">${tog}<button class="btnp" onclick="novoChamado()">+ Solicitar chamado</button></div>`)+
+ `<div class="board chboard">${CH_COLS.map(([k,n,h])=>{const col=chVis().filter(c=>c.st===k);return `<section class="bcol" data-ch="${k}"><h3><span>${n}</span><em>${col.length}</em></h3><small>${h}</small>${col.map(chCard).join('')||'<p class="empty2">Nenhum chamado</p>'}</section>`}).join('')}</div>`}
+function chCard(c){const rec=c.para===S.setor,env=c.de===S.setor;
+ return `<button class="chcard ${c.st==='duvida'?'duv':''}" data-ch="${c.id}" onclick="verChamado('${c.id}')"><div class="acode"><span>${c.id}</span>${rec?'<span class="stg">recebido</span>':env?'<span class="stg">enviado</span>':''}</div><b>${esc(c.t)}</b><div class="chrota"><span class="stg">${esc(SET(c.de).n)}</span>→<span class="stg">${esc(SET(c.para).n)}</span></div>${c.st==='duvida'?`<span class="chst duvida">${ic('pause',11)} Parado desde ${esc(c.pausa)}</span>`:''}<div class="chmeta"><span>${esc(c.por)} · ${esc(c.quando)}</span><span>${c.msgs.length?ic('chat',12)+' '+c.msgs.length:''}${c.pz?' · prazo '+fmtD(c.pz):''}</span></div></button>`}
+function novoChamado(){S.menu=null;const vis=DB.setores.filter(s=>!s.geral);const meu=SET(S.setor).geral?(vis.find(s=>s.n===DB.me.cargo)||vis[0]).id:S.setor;
+ const opts=v=>vis.map(s=>`<option value="${s.id}" ${v===s.id?'selected':''}>${esc(s.n)}</option>`).join('');const para=vis.find(s=>s.id!==meu);
+ openModal(`<div class="mh"><b>Solicitar chamado</b><button class="xb" onclick="closeModal()" aria-label="Fechar">${ic('x',16)}</button></div><div class="g2f"><label class="fl">Setor que pede<select id="ch_de">${opts(meu)}</select></label><label class="fl">Setor que vai atender<select id="ch_para">${opts(para?para.id:'')}</select></label></div><label class="fl">O que você precisa<input id="ch_t" maxlength="90" placeholder="Ex.: Fotos das pizzas novas"></label><label class="fl">Detalhes<textarea id="ch_d" rows="3" placeholder="Explique o pedido para o outro setor entender sem precisar perguntar"></textarea></label><label class="fl">Prazo (opcional)<input id="ch_pz" type="date"></label><p class="mnote">O chamado aparece no Geral e no Kanban do setor marcado. Ele só começa quando o setor aceitar.</p><div class="mact"><button class="btng" onclick="closeModal()">Cancelar</button><button class="btnp" onclick="criarChamado()">Abrir chamado</button></div>`)}
+function criarChamado(){const t=$('#ch_t').value.trim(),de=$('#ch_de').value,para=$('#ch_para').value;
+ if(!t){$('#ch_t').focus();toast('Diga o que você precisa');return}if(de===para){toast('Escolha outro setor para atender');return}
+ const id='CH-'+String(++DB.seq.ch).padStart(2,'0');DB.chamados.unshift({id,de,para,t,d:$('#ch_d').value.trim(),st:'aberto',por:DB.me.nome.replace(' (exemplo)',''),quando:agora(),pz:$('#ch_pz').value,msgs:[]});
+ save();closeModal();S.kb='chamados';if(S.tela!=='kanban')go(null,'kanban');else render();toast(`Chamado ${id} aberto para ${SET(para).n}`)}
+function verChamado(id){const c=chOf(id);if(!c)return;const rec=c.para===S.setor,env=c.de===S.setor,parte=rec||env;
+ const acts=[];
+ if(rec&&c.st==='aberto')acts.push(`<button class="btng" onclick="chDuvida('${id}')">Tenho uma dúvida</button>`,`<button class="btnp" onclick="chAcao('${id}','aceitar')">Aceitar chamado</button>`);
+ if(rec&&c.st==='andamento')acts.push(`<button class="btng" onclick="chDuvida('${id}')">Tenho uma dúvida</button>`,`<button class="btnp" onclick="chAcao('${id}','finalizar')">Finalizar chamado</button>`);
+ if(parte&&c.st==='duvida')acts.push(`<button class="btnp" onclick="chAcao('${id}','resolvida')">Dúvida resolvida · retomar</button>`);
+ if(env&&c.st==='aberto')acts.push(`<button class="btng danger" onclick="chAcao('${id}','cancelar')">Cancelar chamado</button>`);
+ if(!parte&&c.st!=='concluido')acts.push(`<button class="btng" onclick="closeModal();S.kb='chamados';go('${c.para}','kanban')">Abrir no setor ${esc(SET(c.para).n)}</button>`);
+ const chat=c.msgs.length||c.st==='duvida'||S.chDuv===id;
+ openModal(`<div class="mh"><b>${c.id} · ${esc(c.t)}</b><button class="xb" onclick="S.chDuv=null;closeModal()" aria-label="Fechar">${ic('x',16)}</button></div>
+ <div class="chrota"><span class="stg">${esc(SET(c.de).n)}</span>→<span class="stg">${esc(SET(c.para).n)}</span><span class="chst ${c.st}">${CH_NOME[c.st]}</span></div>
+ <div class="chdesc">${esc(c.d||'Sem detalhes.')}</div>
+ <p class="mnote">Aberto por ${esc(c.por)} em ${esc(c.quando)}${c.pz?' · prazo '+fmtD(c.pz):''}${c.aceito?' · aceito em '+esc(c.aceito):''}${c.fim?' · finalizado em '+esc(c.fim):''}</p>
+ ${c.st==='duvida'?`<div class="chpar">${ic('pause',13)} Chamado parado desde ${esc(c.pausa)}. Ele só volta a andar quando a dúvida for resolvida.</div>`:''}
+ ${chat?`<b style="font-size:14px">Conversa sobre o chamado</b><div class="chchat" id="chchat">${c.msgs.map(m=>`<div class="chmsg ${m.de===S.setor?'eu':''}"><small>${esc(m.nome)} · ${esc(SET(m.de)?SET(m.de).n:'')} · ${esc(m.h)}</small>${esc(m.txt)}</div>`).join('')||'<p class="mnote">Escreva a dúvida. O chamado fica parado até ela ser resolvida.</p>'}</div>
+ ${parte&&c.st!=='concluido'?`<div class="chsend"><textarea id="ch_msg" rows="2" aria-label="Mensagem" placeholder="${S.chDuv===id?'Qual é a sua dúvida?':'Escreva uma mensagem'}"></textarea><button class="btnp" onclick="chMsg('${id}')">Enviar</button></div>`:!parte?'<p class="mnote">Só os dois setores do chamado escrevem aqui.</p>':''}`:''}
+ ${acts.length?`<div class="mact">${acts.join('')}</div>`:''}`);
+ const cc=$('#chchat');if(cc)cc.scrollTop=cc.scrollHeight}
+function chDuvida(id){S.chDuv=id;verChamado(id);const t=$('#ch_msg');t&&t.focus()}
+function chMsg(id){const c=chOf(id),t=$('#ch_msg'),txt=t.value.trim();if(!txt){t.focus();return}
+ c.msgs.push({de:S.setor,nome:DB.me.nome.replace(' (exemplo)',''),txt,h:agora()});
+ if(S.chDuv===id&&c.st!=='duvida'&&c.st!=='concluido'){c.antes=c.st;c.st='duvida';c.pausa=agora();toast(`Dúvida enviada para ${SET(c.de===S.setor?c.para:c.de).n}. O chamado ficou parado.`)}else toast('Mensagem enviada');
+ S.chDuv=null;save();render();verChamado(id)}
+function chAcao(id,a){const c=chOf(id);
+ if(a==='aceitar'){c.st='andamento';c.aceito=agora();toast(`Chamado ${id} aceito por ${SET(c.para).n}`)}
+ if(a==='finalizar'){c.st='concluido';c.fim=agora();toast(`Chamado ${id} finalizado`)}
+ if(a==='resolvida'){c.st=c.antes||'aberto';c.pausa=null;toast(`Dúvida resolvida: ${id} voltou para ${CH_NOME[c.st]}`)}
+ if(a==='cancelar'){DB.chamados=DB.chamados.filter(x=>x.id!==id);save();closeModal();render();toast(`Chamado ${id} cancelado`);return}
+ save();render();verChamado(id)}
 function assuntosBoard(tog){
  return phd('Kanban · '+esc(SET(S.setor).n),'Os assuntos do setor. Arraste o cartão para mudar a etapa (no celular, segure o ⠿ e arraste).',`<div class="row2">${tog}<button class="ghost" onclick="novoAssunto()">+ Novo assunto</button></div>`)+
  `<div class="board">${AS_COLS.map(([k,n,h])=>{const col=ASV().filter(a=>a.st===k);return `<section class="bcol" ondragover="event.preventDefault();this.classList.add('over')" ondragleave="this.classList.remove('over')" ondrop="dropAs(event,'${k}')"><h3><span>${n}</span><em>${col.length}</em></h3><small>${h}</small>
