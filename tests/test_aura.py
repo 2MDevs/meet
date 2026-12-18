@@ -1,59 +1,123 @@
-"""Teste da AURA (a IA responde por voz quando ouve o nome dela), com fala e voz simuladas.
+"""Teste da AURA (a IA responde por voz quando ouve o nome dela), com fala, voz e Gemini simulados.
+Sobe a API do site (deploy/meet-api.py) e um Gemini falso, e confere que todos da sala ouvem a resposta.
 Uso: python tests/test_aura.py"""
-import sys, asyncio, os
+import sys, asyncio, os, json, threading, subprocess, tempfile, time, base64, urllib.request, urllib.error
 from pathlib import Path
+from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler, BaseHTTPRequestHandler
 from playwright.async_api import async_playwright
 RAIZ=Path(__file__).resolve().parent.parent
 IDX=(RAIZ/"prototipo"/"index.html").as_uri(); TR=(RAIZ/"prototipo"/"teste-transcricao.html").as_uri()
 OUT=RAIZ/"tests"/"capturas"; OUT.mkdir(exist_ok=True); res=[]
 CHROME=os.environ.get("CHROME")
+API_PORT, SITE_PORT, GEM_PORT = 18787, 18080, 18999
 MOCK="""
-window.SpeechRecognition=class{constructor(){this.lang='';this.rodando=false;window.__rec=this;(window.__recs=window.__recs||[]).push(this)}start(){this.rodando=true;setTimeout(()=>this.onstart&&this.onstart(),20)}stop(){this.rodando=false;setTimeout(()=>this.onend&&this.onend(),20)}};
+window.SpeechRecognition=class{constructor(){this.lang='';this.rodando=false;window.__rec=this}start(){this.rodando=true;setTimeout(()=>this.onstart&&this.onstart(),20)}stop(){this.rodando=false;setTimeout(()=>this.onend&&this.onend(),20)}};
 window.__fala=(t,fin=true)=>{const r=window.__rec;const res=[{transcript:t,confidence:.9}];res.isFinal=fin;r.onresult({resultIndex:0,results:[res]})};
-window.__falas=[];
-Object.defineProperty(window,'speechSynthesis',{configurable:true,value:{speak(u){window.__falas.push(u.text);window.__falandoAgora=true;setTimeout(()=>{window.__falandoAgora=false;u.onend&&u.onend()},300)},cancel(){},getVoices(){return[]}}});
+window.__falas=[];window.__audios=[];
+Object.defineProperty(window,'speechSynthesis',{configurable:true,value:{speak(u){window.__falas.push(u.text);setTimeout(()=>{u.onend&&u.onend()},300)},cancel(){},getVoices(){return[]}}});
+window.Audio=class{constructor(src){this.src=src;window.__audios.push(src)}play(){setTimeout(()=>this.onended&&this.onended(),300);return Promise.resolve()}pause(){}};
 """
+# ---------- Gemini falso: devolve um áudio PCM pequeno ----------
+pedidos_gemini=[]
+class Gem(BaseHTTPRequestHandler):
+  def do_POST(self):
+    d=json.loads(self.rfile.read(int(self.headers["Content-Length"]))); pedidos_gemini.append((self.path,self.headers.get("x-goog-api-key"),d))
+    corpo=json.dumps({"candidates":[{"content":{"parts":[{"inlineData":{"mimeType":"audio/L16;codec=pcm;rate=24000","data":base64.b64encode(b"\0\0"*2400).decode()}}]}}]}).encode()
+    self.send_response(200); self.send_header("Content-Type","application/json"); self.send_header("Content-Length",str(len(corpo))); self.end_headers(); self.wfile.write(corpo)
+  def log_message(self,*a): pass
+# ---------- site: arquivos do protótipo + /api/ repassado para a API (como o nginx faz) ----------
+class Site(SimpleHTTPRequestHandler):
+  def __init__(self,*a,**k): super().__init__(*a,directory=str(RAIZ/"prototipo"),**k)
+  def _api(self,metodo):
+    n=int(self.headers.get("Content-Length") or 0); corpo=self.rfile.read(n) if n else None
+    req=urllib.request.Request(f"http://127.0.0.1:{API_PORT}{self.path}",data=corpo,method=metodo,headers={"Content-Type":self.headers.get("Content-Type","application/json"),"X-Real-IP":self.headers.get("User-Agent","")[:20]})
+    try: r=urllib.request.urlopen(req,timeout=30); code=r.status; dados=r.read(); tipo=r.headers.get("Content-Type")
+    except urllib.error.HTTPError as e: code=e.code; dados=e.read(); tipo=e.headers.get("Content-Type")
+    self.send_response(code); self.send_header("Content-Type",tipo or "application/json"); self.send_header("Content-Length",str(len(dados))); self.end_headers(); self.wfile.write(dados)
+  def do_GET(self):
+    if self.path.startswith("/api/"): return self._api("GET")
+    super().do_GET()
+  def do_POST(self):
+    if self.path.startswith("/api/"): return self._api("POST")
+    self.send_error(404)
+  def log_message(self,*a): pass
+
+async def sala(b,ua):
+  """Abre o site, entra com a conta de exemplo e vai para a sala da Reunião Geral."""
+  ctx=await b.new_context(viewport={"width":1440,"height":900},user_agent=ua); pg=await ctx.new_page(); errs=[]; pg.on("pageerror",lambda e:errs.append(str(e)))
+  await pg.add_init_script(MOCK); await pg.goto(f"http://127.0.0.1:{SITE_PORT}/index.html"); await pg.evaluate("localStorage.clear();sessionStorage.clear()"); await pg.reload(); await pg.wait_for_timeout(300)
+  await pg.click("text=Entrar com a conta de exemplo"); await pg.wait_for_timeout(300)
+  await pg.click(".vch"); await pg.wait_for_timeout(800)
+  return pg,errs
+
 async def m():
-  async with async_playwright() as p:
+  tmp=tempfile.mkdtemp(); env_arq=Path(tmp)/"aura.env"; env_arq.write_text("GEMINI_API_KEY=chave-de-teste\nGEMINI_TTS_VOZ=Kore\n")
+  api=subprocess.Popen([sys.executable,str(RAIZ/"deploy"/"meet-api.py")],env={**os.environ,"PORT":str(API_PORT),"STATE_DIR":tmp,"AURA_ENV":str(env_arq),"GEMINI_BASE":f"http://127.0.0.1:{GEM_PORT}"})
+  for srv,porta in [(Gem,GEM_PORT),(Site,SITE_PORT)]:
+    h=ThreadingHTTPServer(("127.0.0.1",porta),srv); threading.Thread(target=h.serve_forever,daemon=True).start()
+  time.sleep(0.8)
+  try:
+   async with async_playwright() as p:
     b=await p.chromium.launch(**({"executable_path":CHROME} if CHROME else {}),args=["--no-sandbox","--use-fake-ui-for-media-stream","--use-fake-device-for-media-stream"])
     async def ok(n,c): res.append(("OK " if c else "FALHOU ")+n)
-    # ---------- sala do protótipo ----------
+    # ---------- sala nova, sem servidor (arquivo aberto direto, como na prévia) ----------
     for W,H,tag in [(1440,900,"pc"),(390,844,"cel")]:
       pg=await b.new_page(viewport={"width":W,"height":H}); errs=[]; pg.on("pageerror",lambda e:errs.append(str(e)))
       await pg.add_init_script(MOCK); await pg.goto(IDX); await pg.evaluate("localStorage.clear();sessionStorage.clear()"); await pg.reload(); await pg.wait_for_timeout(300)
       await pg.click("text=Entrar com a conta de exemplo"); await pg.wait_for_timeout(300)
       await pg.evaluate("S.tela='live';render()"); await pg.wait_for_timeout(300)
-      await ok(tag+": AURA aparece na sala", await pg.locator(".aura").count()==1)
-      await pg.click(".aura [data-a=abrir]"); await ok(tag+": AURA mostra como perguntar", "AURA, qual o prazo" in await pg.inner_text(".aura"))
-      await pg.click(".aura [data-a=exemplo]"); await pg.wait_for_timeout(100)
-      txt=await pg.inner_text(".aura")
-      await ok(tag+": pergunta transcrita", "motivo do atraso do iFood" in txt)
-      await ok(tag+": responde sobre o prazo do iFood", "Ainda não foi definido um prazo para “Levantar causa do atraso iFood”" in txt and "sem responsável" in txt)
-      await ok(tag+": cita a reunião", "Bruno" in txt)
-      await ok(tag+": tarefa de referência", await pg.locator(".aura-ref:has-text('T-316')").count()==1)
-      falas=await pg.evaluate("__falas"); await ok(tag+": fala em voz alta", len(falas)==1 and "prazo" in falas[0])
-      await ok(tag+": mostra que está falando", "falando" in await pg.inner_text(".aura-t small"))
+      await ok(tag+": sala nova com palco", await pg.locator(".stage").count()==1)
+      await ok(tag+": a IA se chama AURA", "AURA" in await pg.inner_text(".tile.ai") and "AURA" in await pg.inner_text(".aiph"))
+      await ok(tag+": AURA mostra como perguntar", "AURA, qual o prazo" in await pg.inner_text(".aura-box"))
+      await ok(tag+": avisa que sem servidor só você ouve", "só você ouve" in await pg.inner_text(".aura-box"))
+      await pg.click(".aura-box button:has-text('Exemplo')"); await pg.wait_for_timeout(150)
+      txt=await pg.inner_text(".aura-box")
+      await ok(tag+": pergunta aparece", "motivo do atraso do iFood" in txt)
+      await ok(tag+": responde sobre o prazo do iFood", "Ainda não foi definido um prazo para “Levantar causa do atraso iFood”" in txt and "sem responsável" in txt and "Bruno" in txt)
+      await ok(tag+": tarefa de referência", await pg.locator(".aura-box .aura-ref:has-text('T-316')").count()==1)
+      falas=await pg.evaluate("__falas"); await ok(tag+": fala em voz alta (voz do navegador)", len(falas)==1 and "prazo" in falas[0])
+      await ok(tag+": a bolinha da AURA mostra que ela está falando", await pg.locator(".tile.ai.fala").count()==1)
       await pg.screenshot(path=str(OUT/f"aura-{tag}-1 sala.png"))
-      await pg.wait_for_timeout(400)
-      # escuta de verdade (simulada): só responde quando ouve o nome
-      await pg.click(".aura [data-a=ouvir]"); await pg.wait_for_timeout(100)
+      await pg.wait_for_timeout(450)
+      await pg.click(".aura-box button:has-text('Ativar microfone')"); await pg.wait_for_timeout(100)
       await pg.evaluate("__fala('vamos falar do cardápio sazonal')"); await ok(tag+": sem o nome ela não responde", len(await pg.evaluate("__falas"))==1)
-      await pg.evaluate("__fala('Aura, quem é o responsável pelo kit de comunicação?')"); await pg.wait_for_timeout(100)
+      await pg.evaluate("__fala('Aura, quem é o responsável pelo kit de comunicação?')"); await pg.wait_for_timeout(150)
       falas=await pg.evaluate("__falas"); await ok(tag+": ouve o nome e responde", len(falas)==2 and "Carla" in falas[1])
       await ok(tag+": para de ouvir enquanto fala", not await pg.evaluate("window.__rec.rodando"))
       await pg.wait_for_timeout(500); await ok(tag+": volta a ouvir depois", await pg.evaluate("window.__rec.rodando"))
-      await pg.evaluate("__fala('qual o prazo da planilha de custos, áurea?')"); await pg.wait_for_timeout(100)
+      await pg.evaluate("__fala('qual o prazo da planilha de custos, áurea?')"); await pg.wait_for_timeout(150)
       falas=await pg.evaluate("__falas"); await ok(tag+": nome no fim e escrito errado", len(falas)==3 and "10 de dezembro" in falas[2])
-      await pg.wait_for_timeout(400)
-      await pg.evaluate("__fala('AURA, como está a decoração da festa?')"); await pg.wait_for_timeout(100)
+      await pg.wait_for_timeout(450)
+      await pg.evaluate("__fala('AURA, como está a decoração da festa?')"); await pg.wait_for_timeout(150)
       await ok(tag+": diz quando não acha", "Não encontrei" in (await pg.evaluate("__falas"))[-1])
-      await pg.wait_for_timeout(400)
+      await pg.wait_for_timeout(450)
+      await pg.click(".aitabs button:has-text('Transcrição')"); t=await pg.inner_text(".trl")
+      await ok(tag+": perguntas e respostas entram na transcrição", t.count("pergunta à AURA")==4 and t.count("respondeu em voz")==4)
+      await pg.screenshot(path=str(OUT/f"aura-{tag}-2 transcricao.png"))
       if tag=="pc":
-        await pg.click(".aura [data-a=exemplo]"); await pg.wait_for_timeout(400)
-        await pg.locator(".aura-ref:has-text('T-316')").last.click(); await pg.wait_for_timeout(200)
+        await pg.locator(".trl .aura-ref:has-text('T-316')").first.click(); await pg.wait_for_timeout(200)
         await ok(tag+": referência abre o assunto", "iFood" in await pg.inner_text(".h2"))
       await ok(tag+": sem erros JS", not errs); errs and res.append(str(errs[:3]))
       await pg.close()
+    # ---------- site no ar (com a API): todos da sala ouvem, com a voz do Gemini ----------
+    a,ea=await sala(b,"pessoa-A"); c,ec=await sala(b,"pessoa-B")
+    await ok("servidor: avisa que todos ouvem", "Todos da sala ouvem" in await a.inner_text(".aura-box"))
+    await a.click(".aura-box button:has-text('Exemplo')"); await a.wait_for_timeout(2500)
+    au_a=await a.evaluate("__audios"); au_c=await c.evaluate("__audios")
+    await ok("servidor: quem perguntou ouve a voz do Gemini", len(au_a)==1 and au_a[0].startswith("api/aura/audio/"))
+    await ok("servidor: a outra pessoa da sala também ouve", au_c==au_a)
+    await ok("servidor: a resposta aparece para a outra pessoa", "Levantar causa do atraso iFood" in await c.inner_text(".aura-box") and "Fábio" in await c.inner_text(".aura-box"))
+    await ok("servidor: pediu a voz ao Gemini uma vez só, com a chave do servidor", len(pedidos_gemini)==1 and pedidos_gemini[0][1]=="chave-de-teste" and "Kore" in json.dumps(pedidos_gemini[0][2]))
+    await ok("servidor: não usou a voz do navegador", await a.evaluate("__falas.length")==0 and await c.evaluate("__falas.length")==0)
+    r=urllib.request.urlopen(f"http://127.0.0.1:{SITE_PORT}/{au_a[0]}"); wav=r.read(); await ok("servidor: áudio WAV válido", wav[:4]==b"RIFF" and r.headers["Content-Type"]=="audio/wav")
+    await c.screenshot(path=str(OUT/"aura-servidor-outra-pessoa.png"))
+    # quem saiu da sala não ouve mais
+    await c.click(".cc.end"); await c.wait_for_timeout(300)
+    env_arq.write_text("")  # sem chave: todos ouvem com a voz do navegador
+    await a.wait_for_timeout(2300); await a.click(".aura-box button:has-text('Exemplo')"); await a.wait_for_timeout(2000)
+    await ok("servidor sem chave: usa a voz do navegador", await a.evaluate("__falas.length")==1)
+    await ok("servidor: quem saiu da sala não ouve", await c.evaluate("__falas.length")==0 and len(await c.evaluate("__audios"))==1)
+    await ok("servidor: sem erros JS", not ea and not ec); (ea or ec) and res.append(str((ea+ec)[:3]))
     # ---------- teste real de transcrição ----------
     pg=await b.new_page(viewport={"width":1440,"height":900}); errs=[]; pg.on("pageerror",lambda e:errs.append(str(e)))
     pg.on("dialog",lambda d:asyncio.ensure_future(d.accept()))
@@ -61,20 +125,19 @@ async def m():
     await pg.fill("#nome","Fábio"); await pg.check("#aceite"); await pg.click("#entrar"); await pg.wait_for_timeout(500)
     await ok("transcrição: explica como chamar a AURA", "AURA" in await pg.inner_text("#pbody"))
     await pg.evaluate("__fala('Diego, você prepara as artes da campanha até sexta')")
-    await pg.evaluate("__fala('AURA, qual o prazo das artes da campanha?')"); await pg.wait_for_timeout(100)
+    await pg.evaluate("__fala('AURA, qual o prazo das artes da campanha?')"); await pg.wait_for_timeout(150)
     await ok("transcrição: resposta da AURA entra na transcrição", await pg.locator(".line.aura").count()==1)
-    t=await pg.inner_text(".line.aura")
-    await ok("transcrição: usa a tarefa desta reunião", "Diego" in t and "Esta reunião" in t)
+    t=await pg.inner_text(".line.aura"); await ok("transcrição: usa a tarefa desta reunião", "Diego" in t and "Esta reunião" in t)
     await ok("transcrição: fala em voz alta", len(await pg.evaluate("__falas"))==1)
     await ok("transcrição: não transcreve a própria voz", "respondendo" in await pg.inner_text("#aistatus"))
     await pg.wait_for_timeout(500); await ok("transcrição: volta a ouvir", "ouvindo" in await pg.inner_text("#aistatus"))
-    await pg.evaluate("__fala('AURA, qual o prazo para entender o motivo do atraso do iFood?')"); await pg.wait_for_timeout(100)
+    await pg.evaluate("__fala('AURA, qual o prazo para entender o motivo do atraso do iFood?')"); await pg.wait_for_timeout(150)
     await ok("transcrição: acha tarefas da empresa", "T-316" in await pg.inner_text(".line.aura >> nth=1"))
-    await pg.screenshot(path=str(OUT/"aura-transcricao.png"))
-    await pg.wait_for_timeout(400); await pg.click("#bend"); await pg.wait_for_timeout(300)
+    await pg.wait_for_timeout(450); await pg.click("#bend"); await pg.wait_for_timeout(300)
     await ok("transcrição: ata não vira tarefa da AURA", "Tarefas (1)" in await pg.inner_text("#pbody"))
     await ok("transcrição: sem erros JS", not errs); errs and res.append(str(errs[:3]))
     await b.close()
+  finally: api.terminate()
 try: asyncio.run(m())
 except Exception as e: res.append("PAROU: "+str(e).splitlines()[0])
 print("\n".join(res))
